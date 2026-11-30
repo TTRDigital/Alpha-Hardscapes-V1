@@ -47,7 +47,7 @@ export function Carousel({ children, label, slideClass = "w-[82%] sm:w-[58%] lg:
     <div role="region" aria-roledescription="carousel" aria-label={label}>
       <ul ref={track} className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-6 md:-mx-10 md:scroll-px-10 md:px-10 lg:gap-6" tabIndex={0}>
         {slides.map((s, i) => (
-          <li key={i} className={`shrink-0 snap-start ${slideClass}`} aria-label={`${i + 1} of ${count}`}>{s}</li>
+          <li key={i} className={`relative shrink-0 snap-start ${slideClass}`} aria-label={`${i + 1} of ${count}`}>{s}</li>
         ))}
       </ul>
       {count > 1 && (

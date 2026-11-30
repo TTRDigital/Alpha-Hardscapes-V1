@@ -266,7 +266,7 @@ export function FlashCards({ items, pick }: { items: BoxAtom[]; pick?: Picker })
 export function PhotoTiles({ items, pick }: { items: BoxAtom[]; pick?: Picker }) {
   const n = items.length;
   return (
-    <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+    <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-x-visible sm:px-0 lg:grid-cols-3">
       {items.map((b, i) => {
         const img = boxPhoto(b, pick);
         // Fill the 3-column grid without gaps: 4 or 7 tiles -> first and last span two columns; 5 or 8 -> the last one does

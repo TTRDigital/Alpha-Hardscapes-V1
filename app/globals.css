@@ -5,6 +5,9 @@
  * Stone neutrals, a serif display face for headings, a quiet sans for reading,
  * small tracked labels, pill buttons and Alpha's lime as the single accent.
  */
+/* Pinned, stacking cards only where the screen is wide and tall enough to show a whole card */
+@custom-variant pin (@media (min-width: 768px) and (min-height: 740px));
+
 @theme {
   --color-white: #ffffff;
   --color-paper: #f6f4ee; /* bone: main background */
@@ -41,6 +44,8 @@
 }
 
 @layer base {
+  /* Nothing may widen the page sideways (sticky still works with clip) */
+  html, body { overflow-x: clip; }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body { @apply bg-paper text-ink font-sans antialiased; font-size: 16px; line-height: 1.75; }
   ::selection { background: var(--color-lime); color: var(--color-ink); }

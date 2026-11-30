@@ -41,15 +41,16 @@ A page has a **Main photo** at the top and **Page content** below it. Page conte
 
 The site chooses the layout by itself from the blocks in a section, so every page keeps the same calm look:
 
-- **Heading + text + one photo or video** → side by side.
-- **Heading + text + Feature boxes** → the heading and text on the left, the boxes as swipeable photo cards on the right. A heading with “Why” or “Choose” shows the boxes as photo tiles on a dark background instead. Each box can have its own **Photo**; leave it empty and the site picks a fitting job photo.
+- **Heading + text (+ a list) + one photo, or no photo** → a large photo card: the photo fills the card, the heading and text sit over it, and a list shows in a frosted panel on the right. With no photo in the section, the site picks a fitting job photo. Several of these in a row pin under the menu and stack as visitors scroll. Long text shows its first lines with **Read more**.
+- **Heading + text + a video or map** → side by side.
+- **Heading + text + small headings (H3) each with a paragraph** → the opening text, then each small heading as a photo card.
+- **Heading + text + Feature boxes** → the heading and text on the left, the boxes as swipeable photo cards on the right. A heading with “Why” or “Choose” shows the boxes as photo tiles on a dark background; a heading with “Process” or “Step” shows them as large numbered photo cards that stack as visitors scroll. Each box can have its own **Photo**; leave it empty and the site uses the section's photos, then picks a fitting job photo.
 - **A list whose items start with a bold title** (“**Title:** text”) → photo cards.
-- **Heading + text only** → shown next to a fitting job photo.
 - **Before & after** → a row of drag sliders.
 - **Heading + Photo gallery** or **Reviews** → a swipeable row with arrows and a counter. Reviews show the Google logo. On the Gallery page, the photos have filter buttons (Patios, Retaining Walls, Paths, Stairs, Pools, Beds, Fire Pits, Fences), sorted by the photo's file name.
 - **Heading + FAQ** → heading on the left, questions on the right.
-- **The last section with only a heading, text and a button** → the dark band at the bottom of the page.
-- Sections are numbered automatically (01, 02, 03…).
+- **The last section with only a heading, text and a button** → a dark photo band at the bottom of the page.
+- The opening text under the top photo is shown centred, as a short statement.
 
 The first section's photo (the page's **Main photo**) fills the top of the page with the main heading over it. On the home page the top is the background video, and the first section holds the crew reel.
 

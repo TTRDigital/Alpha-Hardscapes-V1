@@ -12,7 +12,7 @@ export function ClampText({ children, lines = 4, className = "", dark = false }:
     if (el) setLong(el.scrollHeight > el.clientHeight + 2);
   }, []);
   return (
-    <div className={className}>
+    <div className={className} data-open={open ? "true" : undefined}>
       <div ref={ref} style={open ? undefined : { display: "-webkit-box", WebkitLineClamp: lines, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{children}</div>
       {(long || open) && (
         <button type="button" onClick={() => setOpen((o) => !o)} className={`mt-2 font-sans text-[10.5px] font-semibold uppercase tracking-[0.2em] underline underline-offset-4 ${dark ? "text-lime-light" : "text-lime-ink"}`} aria-expanded={open}>

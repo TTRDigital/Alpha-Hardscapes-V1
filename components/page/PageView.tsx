@@ -49,32 +49,28 @@ function HeroHeadings({ heads, dark, display = false }: { heads: HeadingAtom[]; 
   );
 }
 
-/** First section under a photo hero: the opening paragraph(s), plus the hero's form if it had one. */
-function Intro({ rest, form, formHeading, settings, pick, topic = "" }: { rest: Atom[]; form?: Atom; formHeading?: HeadingAtom; settings: SiteSettings; pick?: Picker; topic?: string }) {
+/** First section under a photo hero: the opening words as a centred statement (ORA-style), or next to the hero's form. */
+function Intro({ rest, form, formHeading, settings }: { rest: Atom[]; form?: Atom; formHeading?: HeadingAtom; settings: SiteSettings; pick?: Picker; topic?: string }) {
   if (!rest.length && !form) return null;
   const html = rest.filter((a) => a._type === "html");
   const text = rest.filter((a) => a._type !== "html");
-  // Opening words next to a job photo (unless the form sits there)
-  const photo = !form && !html.length && text.length && pick ? pick(topic) : null;
+  const centred = !form && !html.length && !text.some((a) => a._type === "list");
   return (
-    <section className="border-b border-line/70 bg-white">
-      <div className={`container-x grid items-center gap-12 py-16 sm:py-24 ${form || photo ? "lg:grid-cols-12 lg:gap-16" : ""}`}>
-        <div className={form || photo ? "lg:col-span-7" : "max-w-3xl"}>
+    <section className="bg-paper">
+      <div className={`container-x grid items-center gap-12 py-20 sm:py-28 ${form ? "lg:grid-cols-12 lg:gap-16" : ""}`}>
+        <div className={form ? "lg:col-span-7" : centred ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
+          {centred && <span className="mx-auto mb-9 block h-px w-12 bg-lime-ink/60" aria-hidden="true" />}
           {text.map((a, i) =>
             a._type === "rt" ? (
-              <RichText key={a._key} value={a.body} className={`!text-[1.0625rem] sm:!text-[1.1875rem] !leading-[1.85] [&>p:first-child]:mt-0 ${i ? "mt-5" : ""}`} />
+              <RichText key={a._key} value={a.body} className={`${i === 0 && centred ? "!text-[1.125rem] sm:!text-[1.3125rem] !leading-[1.8] !text-ink-700" : "!text-[1.0625rem] sm:!text-[1.125rem] !leading-[1.85]"} [&>p:first-child]:mt-0 ${i ? "mt-5" : ""}`} />
             ) : a._type === "list" ? (
               <div key={a._key} className="mt-7"><CheckList a={a} /></div>
             ) : null,
           )}
+          {centred && <span className="mx-auto mt-10 block h-px w-12 bg-lime-ink/60" aria-hidden="true" />}
           {html.map((a) => a._type === "html" && <div key={a._key} className="mt-8"><HtmlEmbed html={a.html} /></div>)}
         </div>
         {form && form._type === "form" && <div className="lg:col-span-5"><FormCard formKey={form.formKey} settings={settings} heading={formHeading} /></div>}
-        {photo && (
-          <div className="lg:col-span-5">
-            <figure className="media relative aspect-[4/3]"><Img image={photo} fill loading="lazy" sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" /></figure>
-          </div>
-        )}
       </div>
     </section>
   );
