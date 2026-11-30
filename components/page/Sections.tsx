@@ -1,7 +1,8 @@
 import type { Atom, BoxAtom, ButtonAtom, HeadingAtom, Img as ImgT, Section, SiteSettings } from "@/lib/types";
 import { RichText } from "@/components/blocks/RichText";
 import { Img } from "@/components/ui/Img";
-import { Boxes, Buttons, CheckList, FaqList, FormCard, Gallery, Heading, HtmlEmbed, MapEmbed, PhoneLink, Reviews, Video, isPhoneBox } from "./atoms";
+import { BeforeAfterRow, Boxes, Buttons, CheckList, FaqList, FeatureCards, FlashCards, FormCard, Gallery, Heading, HtmlEmbed, MapEmbed, PhoneLink, PhotoTiles, Reviews, Video, featureItems, isPhoneBox } from "./atoms";
+import { createPicker, type Picker } from "@/lib/photos";
 
 /**
  * Renders a page's sections (the live page's content, in order) as a calm, editorial story:
@@ -119,6 +120,7 @@ function RunView({ run, settings, dark, context, compact }: { run: Run; settings
         case "faq": return <FaqList a={a} />;
         case "reviews": return <Reviews a={a} dark={dark} />;
         case "gallery": return <Gallery a={a} />;
+        case "ba": return <BeforeAfterRow a={a} />;
         case "video": return <div className="max-w-xl"><Video url={a.url} /></div>;
         case "map": return <MapEmbed title={a.title} url={a.url} />;
         case "form": return <div className="max-w-xl"><FormCard formKey={a.formKey} settings={settings} /></div>;
@@ -143,24 +145,28 @@ function Stack({ atoms, settings, dark, compact }: { atoms: Atom[]; settings: Si
   );
 }
 
-export type Layout = "cta" | "faq" | "split" | "list" | "carousel" | "lead" | "flow";
+export type Layout = "cta" | "faq" | "ba" | "tiles" | "flash" | "features" | "carousel" | "split" | "photo" | "flow";
+
+const WHY = /why|advantage|choose|benefit|invest/i;
+const headingText = (s: Section) => s.atoms.filter((a): a is HeadingAtom => a._type === "hdg").map((a) => a.text).join(" ");
 
 export function layoutOf(s: Section, isLast: boolean): Layout {
   const types = s.atoms.map((a) => a._type);
   const has = (t: string) => types.includes(t as Atom["_type"]);
-  const only = (allowed: string[]) => types.every((t) => allowed.includes(t));
+  const only = (allowed: string[]) => s.atoms.every((a) => allowed.includes(a._type) || isPhoneBox(a));
   if (has("faq") && only(["hdg", "rt", "btn", "faq"])) return "faq";
   if (isLast && has("btn") && types.length <= 5 && only(["hdg", "rt", "btn"])) return "cta";
+  if (has("ba") && only(["hdg", "rt", "btn", "ba"])) return "ba";
   const boxes = s.atoms.filter((a) => a._type === "box" && !isPhoneBox(a)).length;
-  if (boxes >= 2 && !["gallery", "reviews", "faq", "form", "html", "video", "map"].some(has)) return "list";
+  if (boxes >= 2 && !["gallery", "reviews", "faq", "form", "html", "video", "map", "ba"].some(has)) return boxes >= 3 && WHY.test(headingText(s)) && !has("img") ? "tiles" : "flash";
   const big = s.atoms.filter((a) => a._type === "reviews" || (a._type === "gallery" && !a.large)).length;
   if (big === 1 && only(["hdg", "rt", "btn", "list", "gallery", "reviews"])) return "carousel";
+  if (s.atoms.some((a) => featureItems(a)) && only(["hdg", "rt", "btn", "list"])) return "features";
   const media = s.atoms.filter((a) => MEDIA.has(a._type)).length;
   const text = s.atoms.filter((a) => TEXT.has(a._type)).length;
-  if (media >= 1 && media <= 2 && text >= 1 && !["box", "gallery", "reviews", "faq", "form", "html"].some(has)) return "split";
-  // Headings first, then text, lists and buttons only: heading on the left, the words on the right
-  const firstNonHeading = s.atoms.findIndex((a) => a._type !== "hdg");
-  if (firstNonHeading > 0 && s.atoms.slice(firstNonHeading).every((a) => ["rt", "list", "btn"].includes(a._type) || isPhoneBox(a)) && s.atoms.slice(0, firstNonHeading).some((a) => a._type === "hdg" && a.level <= 3)) return "lead";
+  if (media >= 1 && media <= 2 && text >= 1 && !["box", "gallery", "reviews", "faq", "form", "html", "ba"].some(has)) return "split";
+  // Words only (headings, text, lists, buttons): shown next to a fitting job photo
+  if (text >= 2 && only(["hdg", "rt", "btn", "list"]) && s.atoms.some((a) => a._type === "rt" || a._type === "list")) return "photo";
   return "flow";
 }
 
@@ -173,33 +179,54 @@ function Num({ n, dark }: { n?: number; dark?: boolean }) {
 const startsWithEyebrow = (s: Section) => s.atoms[0]?._type === "hdg" && (s.atoms[0] as HeadingAtom).level >= 5;
 const hasHeading = (s: Section) => s.atoms.some((a) => a._type === "hdg" && a.level <= 3);
 
-export function Sections({ sections: input, settings, numbered = true, toneStart = 0 }: { sections: Section[]; settings: SiteSettings; numbered?: boolean; toneStart?: number }) {
+/** Every photo a set of sections already shows (so picked photos never repeat one). */
+export function photosIn(sections: Section[]): string[] {
+  return sections.flatMap((s) => s.atoms.flatMap((a) => (a._type === "img" ? [a.image.src] : a._type === "gallery" ? a.images.map((i) => i.src) : a._type === "box" && a.image ? [a.image.src] : a._type === "ba" ? a.items.flatMap((i) => [i.before.src, i.after.src]) : [])));
+}
+
+function PhotoFrame({ img, tall = true }: { img: ImgT; tall?: boolean }) {
+  return (
+    <figure className={`media relative ${tall ? "aspect-[4/3] lg:aspect-[4/5]" : "aspect-[4/3]"}`}>
+      <Img image={img} fill loading="lazy" sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
+    </figure>
+  );
+}
+
+export function Sections({ sections: input, settings, numbered = true, toneStart = 0, pick: givenPick, topic = "" }: { sections: Section[]; settings: SiteSettings; numbered?: boolean; toneStart?: number; pick?: Picker; topic?: string }) {
   const sections = splitSections(input);
+  const pick = givenPick || createPicker(photosIn(sections), topic);
   let splitCount = 0;
   let num = 0;
+  // Never two dark tile sections in a row
+  const layouts = sections.reduce<Layout[]>((acc, s, i) => {
+    const l = layoutOf(s, i === sections.length - 1);
+    return [...acc, l === "tiles" && acc[i - 1] === "tiles" ? "flash" : l];
+  }, []);
   return (
     <>
       {sections.map((s, i) => {
-        const layout = layoutOf(s, i === sections.length - 1);
+        const layout = layouts[i];
         const n = numbered && layout !== "cta" && hasHeading(s) && !startsWithEyebrow(s) ? ++num : undefined;
         const tone = (i + toneStart) % 2 === 0 ? "bg-white" : "bg-paper";
         const shell = (cls: string, body: React.ReactNode) => (
           <section key={s._key} id={s.anchor} className={`scroll-mt-24 border-t border-line/70 ${cls}`}>{body}</section>
         );
+        const heads = s.atoms.filter((a): a is HeadingAtom => a._type === "hdg");
 
         if (layout === "cta") {
-          const heads = s.atoms.filter((a): a is HeadingAtom => a._type === "hdg");
           const rts = s.atoms.filter((a) => a._type === "rt");
           const btns = s.atoms.filter((a): a is ButtonAtom => a._type === "btn");
+          const img = pick(headingText(s) + " " + topic);
           return (
             <section key={s._key} id={s.anchor} className="scroll-mt-24 bg-basalt text-white">
               <div className="container-x py-16 sm:py-24">
-                <div className="reveal relative overflow-hidden rounded-[24px] bg-basalt-soft px-7 py-12 ring-1 ring-white/10 sm:px-14 sm:py-16">
-                  <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-lime/10 blur-3xl" aria-hidden="true" />
+                <div className="reveal relative isolate overflow-hidden rounded-[24px] bg-basalt-soft px-7 py-14 ring-1 ring-white/10 sm:px-14 sm:py-20">
+                  <Img image={img} fill loading="lazy" sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover opacity-45" />
+                  <div className="absolute inset-0 -z-10 bg-gradient-to-r from-basalt via-basalt/85 to-basalt/30" aria-hidden="true" />
                   <div className="relative grid gap-10 lg:grid-cols-12 lg:items-end">
                     <div className="lg:col-span-7">
                       {heads.map((h) => <Heading key={h._key} a={h} dark className={h.level < 5 ? "h-caps text-white" : "mb-5"} />)}
-                      {rts.map((r) => r._type === "rt" && <RichText key={r._key} value={r.body} plain className="mt-6 max-w-xl text-[16px] leading-[1.85] text-white/70 [&_a]:text-white [&_a]:underline [&_p+p]:mt-3" />)}
+                      {rts.map((r) => r._type === "rt" && <RichText key={r._key} value={r.body} plain className="mt-6 max-w-xl text-[16px] leading-[1.85] text-white/75 [&_a]:text-white [&_a]:underline [&_p+p]:mt-3" />)}
                     </div>
                     <div className="lg:col-span-5 lg:flex lg:justify-end">
                       <Buttons items={btns} dark />
@@ -213,32 +240,19 @@ export function Sections({ sections: input, settings, numbered = true, toneStart
 
         if (layout === "faq") {
           const side = s.atoms.filter((a) => a._type !== "faq");
+          const img = pick(headingText(s) + " " + topic);
           return shell("bg-mist/70", (
             <div className="container-x grid gap-12 py-20 sm:py-28 lg:grid-cols-12">
               <div className="lg:col-span-4">
-                <div className="lg:sticky lg:top-32"><Num n={n} /><Stack atoms={side} settings={settings} /></div>
+                <div className="lg:sticky lg:top-32"><Num n={n} /><Stack atoms={side} settings={settings} /><div className="mt-10 hidden lg:block"><PhotoFrame img={img} /></div></div>
               </div>
               <div className="lg:col-span-8">{s.atoms.filter((a) => a._type === "faq").map((a) => a._type === "faq" && <FaqList key={a._key} a={a} />)}</div>
             </div>
           ));
         }
 
-        if (layout === "list") {
-          const rows = s.atoms.filter((a) => a._type === "box" && !isPhoneBox(a));
-          const side = s.atoms.filter((a) => !rows.includes(a));
-          return shell(tone, (
-            <div className="container-x grid gap-12 py-20 sm:py-28 lg:grid-cols-12 lg:gap-16">
-              <div className="lg:col-span-5">
-                <div className="lg:sticky lg:top-32"><Num n={n} /><Stack atoms={side} settings={settings} compact /></div>
-              </div>
-              <div className="lg:col-span-7"><Boxes items={rows as BoxAtom[]} /></div>
-            </div>
-          ));
-        }
-
-        if (layout === "carousel") {
-          const big = s.atoms.find((a) => a._type === "reviews" || a._type === "gallery")!;
-          const heads = s.atoms.filter((a) => a._type === "hdg");
+        if (layout === "ba" || layout === "carousel") {
+          const big = s.atoms.find((a) => a._type === "reviews" || a._type === "gallery" || a._type === "ba")!;
           const rest = s.atoms.filter((a) => a !== big && a._type !== "hdg");
           const runs = toRuns(rest);
           return shell(tone, (
@@ -254,11 +268,58 @@ export function Sections({ sections: input, settings, numbered = true, toneStart
           ));
         }
 
-        if (layout === "split") {
+        if (layout === "tiles") {
+          const tiles = s.atoms.filter((a): a is BoxAtom => a._type === "box" && !isPhoneBox(a));
+          const rest = s.atoms.filter((a) => !tiles.includes(a as BoxAtom));
+          return (
+            <section key={s._key} id={s.anchor} className="scroll-mt-24 bg-basalt text-white">
+              <div className="container-x py-20 sm:py-28">
+                <div className="mx-auto mb-14 max-w-3xl text-center [&_.eyebrow-light]:justify-center">
+                  <Num n={n} dark />
+                  <Stack atoms={rest} settings={settings} dark />
+                </div>
+                <PhotoTiles items={tiles} pick={pick} />
+              </div>
+            </section>
+          );
+        }
+
+        if (layout === "flash") {
+          const cards = s.atoms.filter((a): a is BoxAtom => a._type === "box" && !isPhoneBox(a));
+          const side = s.atoms.filter((a) => !cards.includes(a as BoxAtom));
+          return shell(tone, (
+            <div className="container-x grid gap-12 py-20 sm:py-28 lg:grid-cols-12 lg:gap-14">
+              <div className="lg:col-span-4">
+                <div className="lg:sticky lg:top-32"><Num n={n} /><Stack atoms={side} settings={settings} compact /></div>
+              </div>
+              <div className="min-w-0 lg:col-span-8"><FlashCards items={cards} pick={pick} /></div>
+            </div>
+          ));
+        }
+
+        if (layout === "features") {
+          const list = s.atoms.find((a) => featureItems(a))!;
+          const k = s.atoms.indexOf(list);
+          const before = s.atoms.slice(0, k);
+          const after = s.atoms.slice(k + 1);
+          return shell(tone, (
+            <div className="container-x py-20 sm:py-28">
+              <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+                <div className="lg:col-span-7"><Num n={n} /><TextRun atoms={before.filter((a) => a._type === "hdg")} /></div>
+                <div className="lg:col-span-5">{before.filter((a) => a._type !== "hdg").length > 0 && <Stack atoms={before.filter((a) => a._type !== "hdg")} settings={settings} />}</div>
+              </div>
+              <div className="reveal mt-12">{list._type === "list" && <FeatureCards a={list} pick={pick} />}</div>
+              {after.length > 0 && <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5"><Stack atoms={after} settings={settings} /></div>}
+            </div>
+          ));
+        }
+
+        if (layout === "split" || layout === "photo") {
           const media = s.atoms.filter((a) => MEDIA.has(a._type));
           const rest = s.atoms.filter((a) => !MEDIA.has(a._type));
           const film = media.some((m) => m._type === "video");
           const flip = !film && splitCount++ % 2 === 1;
+          const auto = layout === "photo" ? pick(headingText(s) + " " + topic) : null;
           return shell(tone, (
             <div className="container-x grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-12 lg:gap-20">
               <div className={`${film ? "order-2 lg:order-2 lg:col-span-5" : `lg:col-span-6 ${flip ? "lg:order-2" : ""}`}`}>
@@ -266,11 +327,10 @@ export function Sections({ sections: input, settings, numbered = true, toneStart
                 <Stack atoms={rest} settings={settings} />
               </div>
               <div className={`reveal grid gap-4 ${film ? "order-1 lg:col-span-7" : `lg:col-span-6 ${flip ? "lg:order-1" : ""}`}`}>
+                {auto && <PhotoFrame img={auto} />}
                 {media.map((m) =>
                   m._type === "img" ? (
-                    <figure key={m._key} className="media relative aspect-[4/3] lg:aspect-[4/5]">
-                      <Img image={m.image} fill loading="lazy" sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
-                    </figure>
+                    <PhotoFrame key={m._key} img={m.image} />
                   ) : m._type === "video" ? (
                     <Video key={m._key} url={m.url} className="mx-auto w-full max-w-[640px] lg:max-h-[82vh]" />
                   ) : m._type === "map" ? (
@@ -278,16 +338,6 @@ export function Sections({ sections: input, settings, numbered = true, toneStart
                   ) : null,
                 )}
               </div>
-            </div>
-          ));
-        }
-
-        if (layout === "lead") {
-          const k = s.atoms.findIndex((a) => a._type !== "hdg");
-          return shell(tone, (
-            <div className="container-x grid gap-10 py-20 sm:py-28 lg:grid-cols-12 lg:gap-16">
-              <div className="lg:col-span-5"><div className="lg:sticky lg:top-32"><Num n={n} /><TextRun atoms={s.atoms.slice(0, k)} /></div></div>
-              <div className="lg:col-span-7 lg:pt-2"><Stack atoms={s.atoms.slice(k)} settings={settings} /></div>
             </div>
           ));
         }

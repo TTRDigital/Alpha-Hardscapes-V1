@@ -35,14 +35,18 @@ A page has a **Main photo** at the top and **Page content** below it. Page conte
 | **FAQ** | Questions and answers (they open when clicked, and Google can show them in results) |
 | **Reviews** | Customer reviews, shown as text |
 | **Photo / Photo gallery** | Your project photos |
+| **Before & after** | Pairs of photos of the same spot (before the work and after). Visitors drag a slider to compare. |
 | **Quote form** | One of the site's forms, shown on the page |
 | **Map**, **Video**, **Embed (HTML)** | Maps, videos and the GoHighLevel forms on the ad pages |
 
 The site chooses the layout by itself from the blocks in a section, so every page keeps the same calm look:
 
 - **Heading + text + one photo or video** → side by side.
-- **Heading + text + Feature boxes** → the heading and text on the left, the boxes as numbered rows on the right.
-- **Heading + Photo gallery** or **Reviews** → a swipeable row with arrows and a counter.
+- **Heading + text + Feature boxes** → the heading and text on the left, the boxes as swipeable photo cards on the right. A heading with “Why” or “Choose” shows the boxes as photo tiles on a dark background instead. Each box can have its own **Photo**; leave it empty and the site picks a fitting job photo.
+- **A list whose items start with a bold title** (“**Title:** text”) → photo cards.
+- **Heading + text only** → shown next to a fitting job photo.
+- **Before & after** → a row of drag sliders.
+- **Heading + Photo gallery** or **Reviews** → a swipeable row with arrows and a counter. Reviews show the Google logo. On the Gallery page, the photos have filter buttons (Patios, Retaining Walls, Paths, Stairs, Pools, Beds, Fire Pits, Fences), sorted by the photo's file name.
 - **Heading + FAQ** → heading on the left, questions on the right.
 - **The last section with only a heading, text and a button** → the dark band at the bottom of the page.
 - Sections are numbered automatically (01, 02, 03…).

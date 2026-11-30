@@ -22,7 +22,7 @@ export type RichText = PortableTextBlock[];
 export type HeadingAtom = { _type: "hdg"; _key: string; level: number; text: string; href?: string };
 export type TextAtom = { _type: "rt"; _key: string; body: RichText };
 export type ButtonAtom = { _type: "btn"; _key: string; label: string; href?: string; formKey?: string };
-export type BoxAtom = { _type: "box"; _key: string; title?: string; text?: string; body?: RichText; href?: string };
+export type BoxAtom = { _type: "box"; _key: string; title?: string; text?: string; body?: RichText; href?: string; image?: Img | null };
 export type ListAtom = { _type: "list"; _key: string; items: { _key: string; body: RichText; href?: string }[] };
 export type FaqAtom = { _type: "faq"; _key: string; items: { _key: string; question: string; answer: RichText }[] };
 export type ReviewsAtom = { _type: "reviews"; _key: string; items: { _key: string; name?: string; meta?: string; text: string; href?: string }[] };
@@ -32,8 +32,10 @@ export type FormAtom = { _type: "form"; _key: string; formKey: string };
 export type HtmlAtom = { _type: "html"; _key: string; html: string };
 export type MapAtom = { _type: "map"; _key: string; title?: string; url: string };
 export type VideoAtom = { _type: "video"; _key: string; url: string };
+/** Before-and-after pairs, shown as drag sliders. */
+export type BeforeAfterAtom = { _type: "ba"; _key: string; items: { _key: string; before: Img; after: Img; caption?: string }[] };
 
-export type Atom = HeadingAtom | TextAtom | ButtonAtom | BoxAtom | ListAtom | FaqAtom | ReviewsAtom | ImageAtom | GalleryAtom | FormAtom | HtmlAtom | MapAtom | VideoAtom;
+export type Atom = HeadingAtom | TextAtom | ButtonAtom | BoxAtom | ListAtom | FaqAtom | ReviewsAtom | ImageAtom | GalleryAtom | FormAtom | HtmlAtom | MapAtom | VideoAtom | BeforeAfterAtom;
 export type Section = { _key: string; atoms: Atom[]; anchor?: string };
 
 export type Seo = {

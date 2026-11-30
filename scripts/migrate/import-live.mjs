@@ -134,6 +134,8 @@ const copied = new Map();
 /** Descriptive alt text written for real photos whose live alt text was empty or a file name (content/legacy/alt-text.json). */
 const ALT = JSON.parse(fs.readFileSync(path.join(ROOT, "content/legacy/alt-text.json"), "utf8"));
 const altFor = (src, alt) => ALT[src] || decode(alt || "");
+/** The live site's side-by-side before/after photos, split into before and after halves (scripts/migrate/split-before-after.py). */
+const BA = JSON.parse(fs.readFileSync(path.join(ROOT, "content/legacy/before-after.json"), "utf8"));
 const fixAlts = (p) => { for (const s of p.sections) for (const a of s.atoms) { if (a._type === "img") a.image.alt = ALT[a.image.src] || a.image.alt; if (a._type === "gallery") a.images.forEach((i) => (i.alt = ALT[i.src] || i.alt)); } for (const k of ["heroImage", "featuredImage"]) if (p[k]) p[k].alt = ALT[p[k].src] || p[k].alt; };
 function realImage(src, alt) {
   if (!src) return null;
@@ -345,7 +347,7 @@ const seoOf = (s = {}) => {
 
 /* Page photo: first real photo on the page, else one picked by topic from the real project photos. */
 const TOPIC = [
-  [/pool/, "2026-04-pool-installation.webp"], [/chimney/, "2025-06-chimney-bna.webp"], [/fire/, "2026-07-fire-pit-2254.webp"],
+  [/pool/, "2026-04-pool-installation.webp"], [/chimney/, "ba/2025-06-chimney-bna-after.webp"], [/fire/, "2026-07-fire-pit-2254.webp"],
   [/steps|stairs/, "2026-07-stairs-1823.webp"], [/wall-block|stone|retaining/, "2026-07-retaining-wall-0282.webp"],
   [/walkway|patio|paver|20-off|optin/, "2026-07-patio-1804.webp"], [/landscap|seasonal|leaf|snow/, "2026-07-bed-0084.webp"],
   [/kitchen|outdoor-living|deck/, "2025-06-outdoor-image.webp"], [/repair/, "2026-07-walkway-2065.webp"],
@@ -365,7 +367,7 @@ const POST_PHOTO = {
 const fileImg = (name) => { const f = path.join(OUT_IMG, name); if (!fs.existsSync(f)) return null; const [w, h] = execFileSync("identify", ["-format", "%w %h", f]).toString().split(" ").map(Number); return { src: `/images/site/${name}`, width: w, height: h, alt: ALT[`/images/site/${name}`] || "" }; };
 function heroFor(p) {
   if (p.kind === "post" && !p.featuredImage) { const k = Object.keys(POST_PHOTO).find((x) => p.path.includes(x)); const im = k && fileImg(POST_PHOTO[k]); if (im) return im; }
-  const first = p.sections.flatMap((s) => s.atoms).map((a) => (a._type === "img" ? a.image : a._type === "gallery" ? a.images[0] : null)).find(Boolean);
+  const first = p.sections.flatMap((s) => s.atoms).map((a) => (a._type === "img" ? a.image : a._type === "gallery" ? a.images[0] : null)).find((im) => im && !BA[im.src]);
   if (first) return first;
   const hit = TOPIC.find(([re]) => re.test(p.path + " " + p.title.toLowerCase()));
   const name = hit ? hit[1] : "2025-06-img-9324-1.webp";
@@ -432,6 +434,55 @@ for (const p of pages) {
   p.seo.ogImage = `/og/${name}`;
 }
 for (const p of pages) fixAlts(p);
+
+// Before-and-after photos become sliders (a "ba" block) wherever the live page showed them
+const baItem = (src) => ({ _key: key(), before: BA[src].before, after: BA[src].after, caption: BA[src].caption });
+for (const p of pages) for (const s of p.sections) {
+  const out = [];
+  for (const a of s.atoms) {
+    if (a._type === "img" && BA[a.image.src]) { const last = out[out.length - 1]; if (last && last._type === "ba") last.items.push(baItem(a.image.src)); else out.push({ _type: "ba", _key: key(), items: [baItem(a.image.src)] }); continue; }
+    if (a._type === "gallery" && a.images.some((im) => BA[im.src])) {
+      const rest = a.images.filter((im) => !BA[im.src]);
+      if (rest.length) out.push({ ...a, images: rest });
+      out.push({ _type: "ba", _key: key(), items: a.images.filter((im) => BA[im.src]).map((im) => baItem(im.src)) });
+      continue;
+    }
+    out.push(a);
+  }
+  s.atoms = out;
+}
+// Home: Alpha's before-and-after projects after "Recent Projects" (new heading: needs Kia and client approval)
+{
+  const home = pages.find((p) => p.path === "/");
+  const at = home.sections.findIndex((s) => s.atoms.some((a) => a._type === "hdg" && /Recent Projects/i.test(a.text)));
+  const uniq = [...new Map(Object.entries(BA).map(([src, b]) => [b.caption, src])).values()];
+  home.sections.splice(at + 1, 0, { _type: "section", _key: key(), atoms: [{ _type: "hdg", _key: key(), level: 2, text: "Before & After" }, { _type: "ba", _key: key(), items: uniq.map(baItem) }] });
+}
+
+// Photo library: every real job photo with simple tags, used to pair a fitting photo with cards and text sections
+{
+  const TAGS = { patio: /patio|paver|terrace|dining|seating|outdoor kitchen/i, walkway: /walkway|path|stepping/i, steps: /steps|stair|landing|entry/i, wall: /wall|retaining|block|seat wall|pillar|veneer/i,
+    fire: /fire pit|fireplace|chimney/i, pool: /pool|spa/i, planting: /planting|\bbeds?\b|shrub|mulch|landscap/i, fence: /fence|gate/i, kitchen: /kitchen/i, deck: /deck/i };
+  const lib = [];
+  const seenHash = [];
+  // Near-identical copies of one photo (the live site often uploaded the same shot twice): keep one
+  const ahash = (f) => { const px = execFileSync("convert", [f, "-resize", "8x8!", "-colorspace", "gray", "-depth", "8", "gray:-"]); const avg = px.reduce((a, b) => a + b, 0) / px.length; return [...px].map((v) => (v > avg ? 1 : 0)); };
+  const near = (a, b) => a.reduce((d, v, i) => d + (v !== b[i] ? 1 : 0), 0) <= 6;
+  for (const im of copied.values()) {
+    if (BA[im.src] || /sebastian/i.test(im.src)) continue;
+    // Skip photos padded with white side bars (they look broken when cropped into cards)
+    const edge = (g) => Number(execFileSync("convert", [path.join(ROOT, "public", im.src), "-gravity", g, "-crop", "3%x100%+0+0", "+repage", "-colorspace", "gray", "-format", "%[fx:mean]", "info:"]).toString());
+    if (edge("West") > 0.9 && edge("East") > 0.9) continue;
+    const h = ahash(path.join(ROOT, "public", im.src));
+    if (seenHash.some((x) => near(x, h))) continue;
+    seenHash.push(h);
+    const alt = ALT[im.src] || "";
+    const text = `${alt} ${im.src}`;
+    lib.push({ ...im, alt, tags: Object.keys(TAGS).filter((t) => TAGS[t].test(text)) });
+  }
+  for (const b of Object.values(BA)) lib.push({ ...b.after, alt: b.caption, tags: Object.keys(TAGS).filter((t) => TAGS[t].test(b.caption)) });
+  fs.writeFileSync(path.join(ROOT, "content/legacy/photo-library.json"), JSON.stringify(lib.sort((a, b) => a.src.localeCompare(b.src)), null, 1));
+}
 // Button popups -> form keys (resolved per button for the renderer)
 for (const p of pages) for (const s of p.sections) for (const a of s.atoms) if (a._type === "btn" && a.popup) { a.formKey = popupForm[a.popup]?.formKey || "377:d854bea"; delete a.popup; }
 

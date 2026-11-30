@@ -94,7 +94,8 @@ async function atom(a: Atom): Promise<Record<string, unknown> | null> {
     case "img": { const image = await photo(a.image); return image ? { ...a, image: { ...image, _key: undefined } } : null; }
     case "gallery": return { ...a, images: await photos(a.images) };
     case "rt": return { ...a, body: rich(a.body) };
-    case "box": return { ...a, ...(a.body ? { body: rich(a.body) } : {}) };
+    case "box": return { ...a, ...(a.body ? { body: rich(a.body) } : {}), image: a.image ? { ...(await photo(a.image)), _key: undefined } : undefined };
+    case "ba": { const items = []; for (const it of a.items) items.push({ _key: it._key || key(), _type: "baPair", caption: it.caption, before: { ...(await photo(it.before)), _key: undefined }, after: { ...(await photo(it.after)), _key: undefined } }); return { ...a, items }; }
     case "list": return { ...a, items: a.items.map((i) => ({ ...i, _type: "listItem", body: rich(i.body) })) };
     case "faq": return { ...a, items: a.items.map((i) => ({ ...i, _type: "faqItem", answer: rich(i.answer) })) };
     case "reviews": return { ...a, items: a.items.map((i) => ({ ...i, _type: "review" })) };

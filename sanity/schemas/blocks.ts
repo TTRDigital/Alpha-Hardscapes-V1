@@ -49,7 +49,7 @@ export const box = defineType({
   name: "box",
   title: "Feature box",
   type: "object",
-  fields: [defineField({ name: "title", type: "string" }), defineField({ name: "text", type: "text", rows: 4 }), defineField({ name: "body", title: "More text (optional, e.g. a bullet list)", type: "richText" }), defineField({ name: "href", title: "Link (optional)", type: "string" })],
+  fields: [defineField({ name: "title", type: "string" }), defineField({ name: "text", type: "text", rows: 4 }), defineField({ name: "image", title: "Photo (optional)", type: "photo", description: "Leave empty and the site picks a fitting job photo." }), defineField({ name: "body", title: "More text (optional, e.g. a bullet list)", type: "richText" }), defineField({ name: "href", title: "Link (optional)", type: "string" })],
   preview: { select: { title: "title", subtitle: "text" } },
 });
 
@@ -146,6 +146,22 @@ export const video = defineType({
   preview: { select: { title: "url" }, prepare: ({ title }) => ({ title: title || "Video", subtitle: "Video" }) },
 });
 
+export const ba = defineType({
+  name: "ba",
+  title: "Before & after",
+  type: "object",
+  description: "Pairs of photos from the same spot, shown with a slider visitors drag to compare.",
+  fields: [
+    defineField({
+      name: "items",
+      title: "Pairs",
+      type: "array",
+      of: [defineArrayMember({ type: "object", name: "baPair", fields: [defineField({ name: "before", type: "photo", validation: (r) => r.required() }), defineField({ name: "after", type: "photo", validation: (r) => r.required() }), defineField({ name: "caption", type: "string" })], preview: { select: { title: "caption", media: "after" } } })],
+    }),
+  ],
+  preview: { select: { items: "items", media: "items.0.after" }, prepare: ({ items, media }) => ({ title: `${items?.length || 0} before & after pairs`, media }) },
+});
+
 export const section = defineType({
   name: "section",
   title: "Section",
@@ -156,7 +172,7 @@ export const section = defineType({
       name: "atoms",
       title: "Blocks",
       type: "array",
-      of: ["hdg", "rt", "btn", "box", "list", "faq", "reviews", "img", "gallery", "form", "html", "map", "video"].map((type) => defineArrayMember({ type })),
+      of: ["hdg", "rt", "btn", "box", "list", "faq", "reviews", "img", "gallery", "ba", "form", "html", "map", "video"].map((type) => defineArrayMember({ type })),
     }),
   ],
   preview: {

@@ -4,7 +4,7 @@
  * which blocks show images, which blog cards appear where), using the built-in content
  * (content/legacy/site.data.ts) and site settings.
  *
- *   node scripts/media-inventory.mjs [live-seed.json]
+ *   node scripts/media-inventory.mjs [live-seed.json] [site URL, e.g. http://localhost:3000]
  *
  * Writes docs/media-inventory.json and docs/media-inventory.md.
  * The optional live CMS export lets it name the live-site file each photo was copied from.
@@ -75,7 +75,6 @@ const add = (file, page, role) => {
 };
 const firstHeading = (s) => (s.atoms.find((a) => a._type === "hdg" && a.level <= 3) || s.atoms.find((a) => a._type === "hdg"))?.text?.replace(/\n/g, " ");
 const isH1 = (a) => a._type === "hdg" && a.level === 1;
-const PLAIN = /^\/(thank-you|optin-thank-you|privacy-policy|terms-and-conditions)/;
 
 const posts = pages.filter((p) => p.kind === "post").sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 const cardImage = (p) => p.featuredImage || p.heroImage;
@@ -135,6 +134,26 @@ for (const p of pages) {
   // Share image (link previews on Facebook, texts, etc.)
   if (p.seo?.ogImage) push(p.seo.ogImage, "Share image (link preview, not shown on the page)");
   pageRows.push(row);
+}
+
+/* ---------- photos the templates add (picked for cards, tiles and text sections), read from the built pages ---------- */
+const BASE = process.argv[3];
+if (BASE) {
+  for (const row of pageRows) {
+    let html = "";
+    try { html = await (await fetch(BASE.replace(/\/$/, "") + row.path)).text(); } catch { continue; }
+    const main = html.split("<main")[1]?.split("</main>")[0] || "";
+    const shown = new Set([...main.matchAll(/\/images\/site\/[^"&?\s]+?\.(?:webp|jpg|png)/g)].map((m) => m[0]).concat([...main.matchAll(/url=(%2Fimages%2Fsite%2F[^&"]+)/g)].map((m) => decodeURIComponent(m[1]))));
+    const listed = new Set(row.items.map((i) => i.file));
+    for (const f of shown) {
+      if (listed.has(f) || f.includes("-poster")) continue;
+      const role = /\/ba\//.test(f) ? "Before-and-after slider photo" : "Photo picked to go with a card, tile or text section";
+      row.items.push({ file: f, role, alt: "", status: "Updated" });
+      if (!uses.has(f)) uses.set(f, []);
+      uses.get(f).push({ page: row.path, title: row.title, role });
+      listed.add(f);
+    }
+  }
 }
 
 /* ---------- every file in public/ ---------- */

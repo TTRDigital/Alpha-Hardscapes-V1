@@ -1,7 +1,7 @@
 /** GROQ queries. Images are projected to the Img shape the components use. */
 const IMG = `{"src": asset->url, "alt": coalesce(alt, ""), "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, hotspot, caption}`;
 
-const SECTIONS = `sections[]{_key, atoms[]{..., _type == "img" => {"image": image${IMG}}, _type == "gallery" => {"images": images[]${IMG}}}}`;
+const SECTIONS = `sections[]{_key, atoms[]{..., _type == "img" => {"image": image${IMG}}, _type == "gallery" => {"images": images[]${IMG}}, _type == "box" => {"image": image${IMG}}, _type == "ba" => {"items": items[]{_key, caption, "before": before${IMG}, "after": after${IMG}}}}}`;
 
 const SEO = `"seo": {"title": seo.title, "description": seo.description, "canonical": seo.canonical, "robots": seo.robots, "ogTitle": seo.ogTitle, "ogDescription": seo.ogDescription, "ogImage": seo.ogImage.asset->url}`;
 

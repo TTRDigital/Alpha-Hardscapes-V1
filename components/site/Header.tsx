@@ -6,14 +6,15 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
-import type { NavItem, SiteSettings } from "@/lib/types";
+import type { Img as ImgT, NavItem, SiteSettings } from "@/lib/types";
+import { Img } from "@/components/ui/Img";
 
-type Props = { settings: Pick<SiteSettings, "businessName" | "phone" | "phoneE164" | "headerNav" | "headerCta" | "logo" | "logoLight"> };
+type Props = { settings: Pick<SiteSettings, "businessName" | "phone" | "phoneE164" | "headerNav" | "headerCta" | "logo" | "logoLight">; navPhotos?: Record<string, ImgT> };
 
 const isActive = (item: NavItem, path: string): boolean => item.href === path || (item.children || []).some((c) => isActive(c, path));
 
 /** Fixed white header with the live site's menu (same items and links), uppercase and tracked, with the quote button as a pill. */
-export function Header({ settings }: Props) {
+export function Header({ settings, navPhotos = {} }: Props) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
@@ -51,21 +52,26 @@ export function Header({ settings }: Props) {
                   <Link href={item.href} className={navCls(isActive(item, pathname))}>{item.label}{item.children?.length ? <Chevron /> : null}</Link>
                 )}
                 {!!item.children?.length && (
-                  <div className="invisible absolute left-1/2 top-full z-50 w-[300px] -translate-x-1/2 pt-5 opacity-0 transition-opacity duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                    <ul className="card p-3 text-ink">
+                  <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-5 opacity-0 transition-opacity duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                    <div className={`card grid gap-2 p-3 ${item.children.length > 4 ? "w-[720px] grid-cols-3" : "w-[500px] grid-cols-2"}`}>
                       {item.children.map((c) => (
-                        <li key={c.href}>
-                          <Link href={c.href} className={`block rounded-xl px-3.5 py-2.5 text-[14.5px] transition-colors hover:bg-paper ${c.href === pathname ? "text-ink" : "text-muted hover:text-ink"}`}>{c.label}</Link>
+                        <div key={c.href} className="rounded-2xl p-2 transition-colors hover:bg-paper">
+                          <Link href={c.href} className="group/card block">
+                            {navPhotos[c.href] && (
+                              <span className="relative mb-2.5 block aspect-[16/10] overflow-hidden rounded-xl bg-mist">
+                                <Img image={{ ...navPhotos[c.href], alt: "" }} fill sizes="220px" loading="lazy" className="object-cover transition-transform duration-500 group-hover/card:scale-[1.04]" />
+                              </span>
+                            )}
+                            <span className={`block px-1 text-[14px] font-semibold ${c.href === pathname ? "text-ink" : "text-ink/85"}`}>{c.label}</span>
+                          </Link>
                           {!!c.children?.length && (
-                            <ul className="mb-1 ml-3.5 border-l border-line pl-2">
-                              {c.children.map((g) => (
-                                <li key={g.href}><Link href={g.href} className="block rounded-xl px-3 py-1.5 text-[14px] text-muted hover:bg-paper hover:text-ink">{g.label}</Link></li>
-                              ))}
-                            </ul>
+                            <span className="mt-1 flex flex-wrap gap-x-3 px-1">
+                              {c.children.map((g) => <Link key={g.href} href={g.href} className="text-[12.5px] text-muted underline-offset-4 hover:text-ink hover:underline">{g.label}</Link>)}
+                            </span>
                           )}
-                        </li>
+                        </div>
                       ))}
-                    </ul>
+                    </div>
                   </div>
                 )}
               </div>

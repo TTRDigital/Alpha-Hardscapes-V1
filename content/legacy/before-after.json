@@ -1,0 +1,137 @@
+{
+ "/images/site/2025-06-chimney-bna.webp": {
+  "before": {
+   "src": "/images/site/ba/2025-06-chimney-bna-before.webp",
+   "width": 475,
+   "height": 502,
+   "alt": "Before: chimney rebuilt with new brick and a cap"
+  },
+  "after": {
+   "src": "/images/site/ba/2025-06-chimney-bna-after.webp",
+   "width": 475,
+   "height": 502,
+   "alt": "After: chimney rebuilt with new brick and a cap"
+  },
+  "caption": "Chimney rebuilt with new brick and a cap"
+ },
+ "/images/site/2025-06-fireplace-bna.webp": {
+  "before": {
+   "src": "/images/site/ba/2025-06-fireplace-bna-before.webp",
+   "width": 477,
+   "height": 510,
+   "alt": "Before: bare yard finished as a flagstone patio with a fire pit"
+  },
+  "after": {
+   "src": "/images/site/ba/2025-06-fireplace-bna-after.webp",
+   "width": 477,
+   "height": 510,
+   "alt": "After: bare yard finished as a flagstone patio with a fire pit"
+  },
+  "caption": "Bare yard finished as a flagstone patio with a fire pit"
+ },
+ "/images/site/2025-06-patio-bna.webp": {
+  "before": {
+   "src": "/images/site/ba/2025-06-patio-bna-before.webp",
+   "width": 499,
+   "height": 658,
+   "alt": "Before: river stone side yard replaced with a paver patio"
+  },
+  "after": {
+   "src": "/images/site/ba/2025-06-patio-bna-after.webp",
+   "width": 499,
+   "height": 658,
+   "alt": "After: river stone side yard replaced with a paver patio"
+  },
+  "caption": "River stone side yard replaced with a paver patio"
+ },
+ "/images/site/2025-06-pool-bna.webp": {
+  "before": {
+   "src": "/images/site/ba/2025-06-pool-bna-before.webp",
+   "width": 476,
+   "height": 506,
+   "alt": "Before: old pool surround finished with a new pool deck and fence"
+  },
+  "after": {
+   "src": "/images/site/ba/2025-06-pool-bna-after.webp",
+   "width": 476,
+   "height": 506,
+   "alt": "After: old pool surround finished with a new pool deck and fence"
+  },
+  "caption": "Old pool surround finished with a new pool deck and fence"
+ },
+ "/images/site/2025-06-steps-bna.webp": {
+  "before": {
+   "src": "/images/site/ba/2025-06-steps-bna-before.webp",
+   "width": 478,
+   "height": 507,
+   "alt": "Before: overgrown hillside steps rebuilt with stone steps and a railing"
+  },
+  "after": {
+   "src": "/images/site/ba/2025-06-steps-bna-after.webp",
+   "width": 478,
+   "height": 507,
+   "alt": "After: overgrown hillside steps rebuilt with stone steps and a railing"
+  },
+  "caption": "Overgrown hillside steps rebuilt with stone steps and a railing"
+ },
+ "/images/site/2025-06-walkway-bna.webp": {
+  "before": {
+   "src": "/images/site/ba/2025-06-walkway-bna-before.webp",
+   "width": 475,
+   "height": 510,
+   "alt": "Before: bare yard finished with a curved paver walkway"
+  },
+  "after": {
+   "src": "/images/site/ba/2025-06-walkway-bna-after.webp",
+   "width": 475,
+   "height": 510,
+   "alt": "After: bare yard finished with a curved paver walkway"
+  },
+  "caption": "Bare yard finished with a curved paver walkway"
+ },
+ "/images/site/2025-05-before-after-1.webp": {
+  "before": {
+   "src": "/images/site/ba/2025-05-before-after-1-before.webp",
+   "width": 496,
+   "height": 658,
+   "alt": "Before: river stone side yard replaced with a paver patio"
+  },
+  "after": {
+   "src": "/images/site/ba/2025-05-before-after-1-after.webp",
+   "width": 496,
+   "height": 658,
+   "alt": "After: river stone side yard replaced with a paver patio"
+  },
+  "caption": "River stone side yard replaced with a paver patio"
+ },
+ "/images/site/2025-05-before-after-2.webp": {
+  "before": {
+   "src": "/images/site/ba/2025-05-before-after-2-before.webp",
+   "width": 546,
+   "height": 663,
+   "alt": "Before: bare side yard finished with a paver patio and curved border"
+  },
+  "after": {
+   "src": "/images/site/ba/2025-05-before-after-2-after.webp",
+   "width": 546,
+   "height": 663,
+   "alt": "After: bare side yard finished with a paver patio and curved border"
+  },
+  "caption": "Bare side yard finished with a paver patio and curved border"
+ },
+ "/images/site/2025-05-before-after-3.webp": {
+  "before": {
+   "src": "/images/site/ba/2025-05-before-after-3-before.webp",
+   "width": 489,
+   "height": 658,
+   "alt": "Before: worn front walkway replaced with a curved paver walkway"
+  },
+  "after": {
+   "src": "/images/site/ba/2025-05-before-after-3-after.webp",
+   "width": 489,
+   "height": 658,
+   "alt": "After: worn front walkway replaced with a curved paver walkway"
+  },
+  "caption": "Worn front walkway replaced with a curved paver walkway"
+ }
+}

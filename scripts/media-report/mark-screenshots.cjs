@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // Screenshots every page that shows images or videos (from staging), with a numbered box on each
 // image / video: green = same photo as the live page, orange = updated (new or replaced).
 const { chromium } = require("playwright");

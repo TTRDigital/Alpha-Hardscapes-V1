@@ -5,7 +5,8 @@ import { Img } from "@/components/ui/Img";
 import { HeroVideo } from "@/components/blocks/HeroVideo";
 import { formatDate, plainText, readingTime } from "@/lib/site";
 import { Buttons, CheckList, FormCard, Heading, HtmlEmbed, PhoneLink, isPhoneBox } from "./atoms";
-import { Sections, layoutOf, splitSections } from "./Sections";
+import { Sections, layoutOf, photosIn, splitSections } from "./Sections";
+import { createPicker, type Picker } from "@/lib/photos";
 
 type Props = { page: Page; settings: SiteSettings };
 
@@ -49,14 +50,16 @@ function HeroHeadings({ heads, dark, display = false }: { heads: HeadingAtom[]; 
 }
 
 /** First section under a photo hero: the opening paragraph(s), plus the hero's form if it had one. */
-function Intro({ rest, form, formHeading, settings }: { rest: Atom[]; form?: Atom; formHeading?: HeadingAtom; settings: SiteSettings }) {
+function Intro({ rest, form, formHeading, settings, pick, topic = "" }: { rest: Atom[]; form?: Atom; formHeading?: HeadingAtom; settings: SiteSettings; pick?: Picker; topic?: string }) {
   if (!rest.length && !form) return null;
   const html = rest.filter((a) => a._type === "html");
   const text = rest.filter((a) => a._type !== "html");
+  // Opening words next to a job photo (unless the form sits there)
+  const photo = !form && !html.length && text.length && pick ? pick(topic) : null;
   return (
     <section className="border-b border-line/70 bg-white">
-      <div className={`container-x grid gap-12 py-16 sm:py-24 ${form ? "lg:grid-cols-12 lg:gap-16" : ""}`}>
-        <div className={form ? "lg:col-span-7" : "max-w-3xl"}>
+      <div className={`container-x grid items-center gap-12 py-16 sm:py-24 ${form || photo ? "lg:grid-cols-12 lg:gap-16" : ""}`}>
+        <div className={form || photo ? "lg:col-span-7" : "max-w-3xl"}>
           {text.map((a, i) =>
             a._type === "rt" ? (
               <RichText key={a._key} value={a.body} className={`!text-[1.0625rem] sm:!text-[1.1875rem] !leading-[1.85] [&>p:first-child]:mt-0 ${i ? "mt-5" : ""}`} />
@@ -67,6 +70,11 @@ function Intro({ rest, form, formHeading, settings }: { rest: Atom[]; form?: Ato
           {html.map((a) => a._type === "html" && <div key={a._key} className="mt-8"><HtmlEmbed html={a.html} /></div>)}
         </div>
         {form && form._type === "form" && <div className="lg:col-span-5"><FormCard formKey={form.formKey} settings={settings} heading={formHeading} /></div>}
+        {photo && (
+          <div className="lg:col-span-5">
+            <figure className="media relative aspect-[4/3]"><Img image={photo} fill loading="lazy" sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" /></figure>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -78,10 +86,12 @@ export function PageView({ page, settings }: Props) {
   // The page photo is only shown at the top when the page opens with its main heading; only then
   // is the same photo left out further down (otherwise it would be missing from the page).
   const sections = hero ? withoutImage(rest, heroImg) : rest;
+  const topic = `${page.title} ${page.path.replace(/[-/]/g, " ")}`;
+  const pick = createPicker([...photosIn(page.sections), ...(heroImg ? [heroImg.src] : [])], topic);
   if (!hero) {
     return (
       <div className="pt-20">
-        <Sections sections={sections} settings={settings} />
+        <Sections sections={sections} settings={settings} pick={pick} topic={topic} />
       </div>
     );
   }
@@ -104,7 +114,7 @@ export function PageView({ page, settings }: Props) {
           </div>
         </section>
         {(form || introAtoms.some((a) => a._type === "html")) && <Intro rest={introAtoms.filter((a) => a._type === "html")} form={form} formHeading={formHeading} settings={settings} />}
-        <Sections sections={below} settings={settings} />
+        <Sections sections={below} settings={settings} pick={pick} topic={topic} />
       </>
     );
   }
@@ -125,8 +135,8 @@ export function PageView({ page, settings }: Props) {
           )}
         </div>
       </section>
-      <Intro rest={introAtoms} form={form} formHeading={formHeading} settings={settings} />
-      <Sections sections={below} settings={settings} />
+      <Intro rest={introAtoms} form={form} formHeading={formHeading} settings={settings} pick={pick} topic={topic} />
+      <Sections sections={below} settings={settings} pick={pick} topic={topic} />
     </>
   );
 }
@@ -162,7 +172,7 @@ export function HomeView({ page, settings }: Props) {
           </div>
         </div>
       </section>
-      <Sections sections={body} settings={settings} />
+      <Sections sections={body} settings={settings} pick={createPicker(photosIn(page.sections), "hardscaping patios walls")} topic="hardscaping patio" />
       {(closing || form) && <Closing section={closing} form={form} formHeading={formHeading} settings={settings} />}
     </>
   );

@@ -29,7 +29,8 @@ export const fallbackSettings: SiteSettings = {
     { label: "Facebook", href: "https://www.facebook.com/AlphaHardscapes" },
     { label: "Instagram", href: "https://www.instagram.com/alphahardscapes/" },
   ],
-  headerNav: legacySite.headerNav as unknown as SiteSettings["headerNav"],
+  // Short menu labels (same pages and links as the live menu)
+  headerNav: (legacySite.headerNav as unknown as SiteSettings["headerNav"]).map((i) => ({ ...i, label: i.label === "Masonry Services Connecticut" ? "Masonry" : i.label === "Outdoor living" ? "Outdoor Living" : i.label })),
   headerCta: { label: legacySite.headerCta?.label || "Book Your Quote", formKey: legacySite.headerCta?.formKey },
   footerNav: legacySite.footerNav as unknown as SiteSettings["footerNav"],
   popupHeading: legacySite.popupHeading,

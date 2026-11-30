@@ -1,11 +1,15 @@
 import Link from "next/link";
 import Script from "next/script";
-import type { Atom, BoxAtom, ButtonAtom, FaqAtom, GalleryAtom, HeadingAtom, ListAtom, ReviewsAtom, SiteSettings } from "@/lib/types";
+import type { Atom, BeforeAfterAtom, BoxAtom, ButtonAtom, FaqAtom, GalleryAtom, HeadingAtom, Img as ImgT, ListAtom, ReviewsAtom, SiteSettings } from "@/lib/types";
 import { RichText } from "@/components/blocks/RichText";
 import { ReelVideo } from "@/components/blocks/ReelVideo";
 import { Img } from "@/components/ui/Img";
 import { Icon } from "@/components/ui/Icon";
 import { Carousel } from "@/components/ui/Carousel";
+import { ClampText } from "@/components/ui/ClampText";
+import { BeforeAfter } from "@/components/ui/BeforeAfter";
+import { GalleryFilter } from "@/components/ui/GalleryFilter";
+import type { Picker } from "@/lib/photos";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { QuoteButton } from "@/components/forms/QuoteDialog";
 
@@ -45,6 +49,7 @@ export function Buttons({ items, dark, className = "", context }: { items: Butto
         const label = (
           <>
             {tel && <Icon name="phone" className="h-3.5 w-3.5" />}
+            {/google|goo\.gl/i.test(b.href || "") && <GoogleG className="h-4 w-4" />}
             {b.label}
             {generic && <span className="sr-only">: {context.replace(/:$/, "")}</span>}
             {i === 0 && !tel && <Icon name="arrow" className="h-3.5 w-3.5" />}
@@ -128,22 +133,36 @@ export function FaqList({ a }: { a: FaqAtom }) {
   );
 }
 
-/* ---------- reviews (text only, no star ratings), in a carousel ---------- */
+/* ---------- reviews: Google reviews as text (no star ratings), in a carousel ---------- */
+export function GoogleG({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}
+
 export function Reviews({ a, dark }: { a: ReviewsAtom; dark?: boolean }) {
   return (
-    <Carousel label="Client reviews" slideClass="w-[86%] sm:w-[48%] lg:w-[31%]" dark={dark}>
+    <Carousel label="Google reviews" slideClass="w-[86%] sm:w-[48%] lg:w-[31%]" dark={dark}>
       {a.items.map((r) => (
-        <figure key={r._key} className="card flex h-full flex-col justify-between p-8">
-          <blockquote>
-            <span className="block font-display text-[3.25rem] leading-[0.6] text-lime-ink" aria-hidden="true">“</span>
-            <p className="mt-4 whitespace-pre-line text-[15.5px] leading-[1.85] text-muted">{r.text}</p>
-          </blockquote>
-          {(r.name || r.meta) && (
-            <figcaption className="mt-7 border-t border-line pt-5">
-              {r.name && <span className="block font-sans text-[11px] font-semibold uppercase tracking-[0.2em] text-ink">{r.name}</span>}
-              {r.meta && <span className="mt-1 block text-[13px] text-subtle">{r.meta}</span>}
+        <figure key={r._key} className="card flex h-full flex-col p-7">
+          <div className="flex items-center justify-between gap-4">
+            <figcaption className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-paper font-display text-[1.2rem] text-ink ring-1 ring-line" aria-hidden="true">{(r.name || "G").trim().charAt(0).toUpperCase()}</span>
+              <span>
+                {r.name && <span className="block text-[14.5px] font-semibold leading-tight text-ink">{r.name}</span>}
+                {r.meta && <span className="block text-[12.5px] text-subtle">{r.meta}</span>}
+              </span>
             </figcaption>
-          )}
+            <span className="shrink-0" title="Review on Google"><GoogleG className="h-6 w-6" /><span className="sr-only">Google review</span></span>
+          </div>
+          <blockquote className="mt-5 text-[15px] leading-[1.8] text-muted">
+            <ClampText lines={6}><p className="whitespace-pre-line">{r.text}</p></ClampText>
+          </blockquote>
         </figure>
       ))}
     </Carousel>
@@ -153,18 +172,9 @@ export function Reviews({ a, dark }: { a: ReviewsAtom; dark?: boolean }) {
 /* ---------- media ---------- */
 /** Project photos: a calm carousel of large photos on pages, a tidy grid on the gallery page. */
 export function Gallery({ a }: { a: GalleryAtom }) {
-  if (a.large)
-    return (
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
-        {a.images.map((im, i) => (
-          <figure key={`${im.src}-${i}`} className="media relative aspect-[4/3]">
-            <Img image={im} fill loading="lazy" sizes="(min-width: 1280px) 400px, (min-width: 768px) 33vw, 50vw" className="object-cover" />
-          </figure>
-        ))}
-      </div>
-    );
+  if (a.large) return <GalleryFilter images={a.images} />;
   return (
-    <Carousel label="Project photos" slideClass="w-[84%] sm:w-[62%] lg:w-[46%]">
+    <Carousel label="Project photos" slideClass="w-[86%] sm:w-[66%] lg:w-[58%]">
       {a.images.map((im, i) => (
         <figure key={`${im.src}-${i}`}>
           <div className="media relative aspect-[4/3]">
@@ -218,5 +228,106 @@ export function FormCard({ formKey, settings, heading, className = "" }: { formK
       {heading && <Heading a={heading} className="mb-7 !text-[2rem] text-ink" />}
       <LeadForm form={form} />
     </div>
+  );
+}
+
+/* ---------- image cards ("flash cards"), photo tiles and before-and-after ---------- */
+/** A box's own photo, or a fitting job photo picked for it. */
+const boxPhoto = (b: BoxAtom, pick?: Picker): ImgT | null => b.image || (pick ? pick(`${b.title || ""} ${b.text || ""}`) : null);
+
+/** Feature boxes as swipeable image cards: photo, number, title and a short text. */
+export function FlashCards({ items, pick }: { items: BoxAtom[]; pick?: Picker }) {
+  return (
+    <Carousel label="Highlights" slideClass="w-[82%] sm:w-[52%] lg:w-[46%] xl:w-[40%]">
+      {items.map((b, i) => {
+        const img = boxPhoto(b, pick);
+        const card = (
+          <article className="card flex h-full flex-col overflow-hidden">
+            {img && (
+              <div className="relative aspect-[4/3] overflow-hidden bg-mist">
+                <Img image={img} fill loading="lazy" sizes="(min-width: 1280px) 460px, (min-width: 640px) 52vw, 82vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+              </div>
+            )}
+            <div className="flex flex-1 flex-col p-6 sm:p-7">
+              <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-lime-ink">{String(i + 1).padStart(2, "0")}</span>
+              {b.title && <h3 className="h-sm mt-3 text-ink">{b.title}</h3>}
+              {b.text && <ClampText lines={4} className="mt-3 text-[15px] leading-[1.8] text-muted"><p>{b.text}</p></ClampText>}
+              {!!b.body?.length && <RichText value={b.body} plain className="mt-3 text-[14.5px] leading-[1.75] text-muted [&_li]:relative [&_li]:pl-4 [&_li]:before:absolute [&_li]:before:left-0 [&_li]:before:top-[0.8em] [&_li]:before:h-px [&_li]:before:w-2.5 [&_li]:before:bg-lime-ink [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:mt-2 [&_ul]:grid [&_ul]:gap-1" />}
+            </div>
+          </article>
+        );
+        return b.href ? <SmartLink key={b._key} href={b.href} className="group block h-full">{card}</SmartLink> : <div key={b._key} className="h-full">{card}</div>;
+      })}
+    </Carousel>
+  );
+}
+
+/** "Why choose us" boxes as photo tiles with the words over the photo (dark section). */
+export function PhotoTiles({ items, pick }: { items: BoxAtom[]; pick?: Picker }) {
+  const n = items.length;
+  return (
+    <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+      {items.map((b, i) => {
+        const img = boxPhoto(b, pick);
+        // Fill the 3-column grid without gaps: 4 or 7 tiles -> first and last span two columns; 5 or 8 -> the last one does
+        const big = n >= 4 && ((n % 3 === 1 && (i === 0 || i === n - 1)) || (n % 3 === 2 && i === n - 1));
+        return (
+          <article key={b._key} className={`relative isolate flex min-h-[380px] w-[84%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[18px] bg-basalt-soft p-7 sm:min-h-[340px] sm:w-auto ${big ? "lg:col-span-2" : ""}`}>
+            {img && <Img image={img} fill loading="lazy" sizes={big ? "(min-width: 1024px) 800px, 100vw" : "(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"} className="-z-20 object-cover" />}
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-basalt via-basalt/75 to-basalt/10" aria-hidden="true" />
+            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-lime-light">{String(i + 1).padStart(2, "0")}</span>
+            {b.title && <h3 className="h-sm mt-2 text-white">{b.title}</h3>}
+            {b.text && <ClampText lines={3} dark className="mt-2 text-[14.5px] leading-[1.7] text-white/80"><p>{b.text}</p></ClampText>}
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+type FeatureItem = { _key: string; title: string; text: string; body: ListAtom["items"][number]["body"] };
+/** List items that start with a bold title ("Title: text") can be shown as image cards. */
+export const featureItems = (a: Atom): FeatureItem[] | null => {
+  if (a._type !== "list") return null;
+  const items = a.items.map((it) => {
+    const first = it.body[0] as { children?: { text?: string; marks?: string[] }[] } | undefined;
+    const lead = first?.children?.[0];
+    if (!lead || !(lead.marks || []).includes("strong")) return null;
+    const title = (lead.text || "").trim().replace(/:$/, "");
+    const rest = (first?.children || []).slice(1).map((c) => c.text || "").join("").replace(/^[:\s]+/, "").trim();
+    return title && rest ? { _key: it._key, title, text: rest, body: it.body } : null;
+  });
+  return items.length >= 2 && items.every(Boolean) ? (items as FeatureItem[]) : null;
+};
+
+export function FeatureCards({ a, pick }: { a: ListAtom; pick?: Picker }) {
+  const items = featureItems(a) || [];
+  const cols = items.length === 2 || items.length === 4 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3";
+  return (
+    <div className={`grid gap-5 ${cols}`}>
+      {items.map((it, i) => {
+        const img = pick ? pick(`${it.title} ${it.text}`) : null;
+        return (
+          <article key={it._key} className="card flex flex-col overflow-hidden">
+            {img && <div className="relative aspect-[16/10] bg-mist"><Img image={img} fill loading="lazy" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover" /></div>}
+            <div className="p-6 sm:p-7">
+              <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-lime-ink">{String(i + 1).padStart(2, "0")}</span>
+              <h3 className="h-sm mt-2 text-ink">{it.title}</h3>
+              {/* The item exactly as written (its links stay); the bold title is shown above instead */}
+              <ClampText lines={5} className="mt-3 text-[15px] leading-[1.8] text-muted [&_a]:text-ink [&_a]:underline [&_p>strong:first-child]:sr-only"><RichText value={it.body} plain /></ClampText>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+export function BeforeAfterRow({ a }: { a: BeforeAfterAtom }) {
+  if (a.items.length === 1) return <div className="max-w-3xl"><BeforeAfter before={a.items[0].before} after={a.items[0].after} caption={a.items[0].caption} sizes="(min-width: 1024px) 760px, 100vw" /></div>;
+  return (
+    <Carousel label="Before and after" slideClass="w-[86%] sm:w-[62%] lg:w-[46%]">
+      {a.items.map((it) => <BeforeAfter key={it._key} before={it.before} after={it.after} caption={it.caption} />)}
+    </Carousel>
   );
 }
