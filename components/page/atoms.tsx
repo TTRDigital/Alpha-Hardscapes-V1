@@ -97,7 +97,7 @@ export function Boxes({ items, dark, compact = false }: { items: BoxAtom[]; dark
 
 /* ---------- lists ---------- */
 /** A list item that already holds links in its text cannot be wrapped in another link. */
-const hasLink = (body: ListAtom["items"][number]["body"]) => body.some((b) => ((b as { markDefs?: { _type: string }[] }).markDefs || []).some((d) => d._type === "link"));
+export const hasLink = (body: ListAtom["items"][number]["body"]) => body.some((b) => ((b as { markDefs?: { _type: string }[] }).markDefs || []).some((d) => d._type === "link"));
 
 export function CheckList({ a, dark }: { a: ListAtom; dark?: boolean }) {
   return (

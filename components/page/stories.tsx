@@ -2,7 +2,7 @@ import type { Atom, BoxAtom, ButtonAtom, HeadingAtom, Img as ImgT, ListAtom } fr
 import { RichText } from "@/components/blocks/RichText";
 import { Img } from "@/components/ui/Img";
 import { ClampText } from "@/components/ui/ClampText";
-import { Buttons, Heading, PhoneLink, SmartLink, isPhoneBox } from "./atoms";
+import { Buttons, Heading, PhoneLink, SmartLink, hasLink, isPhoneBox } from "./atoms";
 
 /**
  * Story cards: a full-width job photo with the section's words over it and its list in a glass
@@ -24,7 +24,7 @@ function PanelList({ a }: { a: ListAtom }) {
             <svg viewBox="0 0 16 16" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M3 8.5l3 3 7-7" /></svg>
           </span>
           <div className="[&_a]:underline [&_a]:underline-offset-4 [&_p]:inline [&_strong]:font-semibold [&_strong]:text-white">
-            {it.href ? <SmartLink href={it.href}><RichText plain value={it.body} /></SmartLink> : <RichText plain value={it.body} />}
+            {it.href && !hasLink(it.body) ? <SmartLink href={it.href}><RichText plain value={it.body} /></SmartLink> : <RichText plain value={it.body} />}
           </div>
         </li>
       ))}
