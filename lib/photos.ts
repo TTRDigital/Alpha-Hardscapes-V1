@@ -11,7 +11,8 @@ const LIB = library as LibPhoto[];
 
 const RULES: [RegExp, string[]][] = [
   [/\bpools?\b|\bspa\b/i, ["pool"]],
-  [/fire|fireplace|chimney|\bpit\b/i, ["fire"]],
+  [/chimney/i, ["wall", "steps"]], // no chimney photos besides the page's own: brick and stone masonry instead
+  [/fire|fireplace|\bpit\b/i, ["fire"]],
   [/kitchen/i, ["kitchen", "patio"]],
   [/\bdecks?\b/i, ["deck", "patio"]],
   [/\bsteps?\b|stair/i, ["steps"]],
