@@ -21,12 +21,20 @@ export function Header({ settings, navPhotos = {} }: Props) {
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) { setLastPath(pathname); setOpen(false); }
 
+  const [heroDark, setHeroDark] = useState(false);
+  const [pill, setPill] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => { setScrolled(window.scrollY > 24); setPill(window.scrollY > window.innerHeight * 0.8); };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+  // Pages that open with a dark photo or video: the header sits on it, clear, until the page scrolls
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setHeroDark(!!document.querySelector('main [data-hero="dark"]')));
+    return () => cancelAnimationFrame(id);
+  }, [pathname]);
+  const over = heroDark && !scrolled && !open;
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
     return () => { document.documentElement.style.overflow = ""; };
@@ -37,19 +45,19 @@ export function Header({ settings, navPhotos = {} }: Props) {
 
   return (
     <>
-      <header className={`fixed inset-x-0 top-0 z-40 bg-white/95 backdrop-blur-md transition-shadow duration-300 ${scrolled || open ? "shadow-[0_10px_30px_-24px_rgb(34_36_31/0.5)]" : ""} border-b border-line/60`}>
+      <header data-over={over || undefined} className={`group/hdr fixed inset-x-0 top-0 z-40 border-b transition-[background-color,box-shadow,border-color] duration-500 ${over ? "border-white/15 bg-transparent" : "border-line/60 bg-white/95 backdrop-blur-md"} ${scrolled || open ? "shadow-[0_10px_30px_-24px_rgb(20_40_30/0.5)]" : ""}`}>
         <div className="container-x flex h-20 items-center justify-between gap-6">
           <Link href="/" className="shrink-0" aria-label={`${settings.businessName} home`}>
-            <Image src={logo.src} alt={logo.alt || settings.businessName} width={logo.width ?? 420} height={logo.height ?? 59} unoptimized={logo.src.startsWith("/")} className="h-6 w-auto sm:h-[26px]" />
+            <Image src={logo.src} alt={logo.alt || settings.businessName} width={logo.width ?? 420} height={logo.height ?? 59} unoptimized={logo.src.startsWith("/")} className={`h-6 w-auto transition-[filter] duration-500 sm:h-[26px] ${over ? "brightness-0 invert" : ""}`} />
           </Link>
 
           <nav className="hidden items-center gap-6 xl:flex" aria-label="Main">
             {settings.headerNav.map((item) => (
               <div key={item.label} className="group relative">
                 {item.href === "#" ? (
-                  <button type="button" className={navCls(isActive(item, pathname))} aria-haspopup="true">{item.label}<Chevron /></button>
+                  <button type="button" className={navCls(isActive(item, pathname), over)} aria-haspopup="true">{item.label}<Chevron /></button>
                 ) : (
-                  <Link href={item.href} className={navCls(isActive(item, pathname))}>{item.label}{item.children?.length ? <Chevron /> : null}</Link>
+                  <Link href={item.href} className={navCls(isActive(item, pathname), over)}>{item.label}{item.children?.length ? <Chevron /> : null}</Link>
                 )}
                 {!!item.children?.length && (
                   <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-5 opacity-0 transition-opacity duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
@@ -79,9 +87,9 @@ export function Header({ settings, navPhotos = {} }: Props) {
           </nav>
 
           <div className="flex items-center gap-3">
-            <a href={tel} className="hidden whitespace-nowrap text-[13px] font-semibold tracking-[0.06em] text-ink hover:text-muted 2xl:inline-flex">{settings.phone}</a>
+            <a href={tel} className={`hidden whitespace-nowrap text-[13px] font-semibold tracking-[0.06em] 2xl:inline-flex ${over ? "text-white" : "text-ink hover:text-muted"}`}>{settings.phone}</a>
             <QuoteButton formKey={settings.headerCta.formKey} className="btn-primary !h-10 whitespace-nowrap !px-5 !text-[10.5px] max-[380px]:hidden">{settings.headerCta.label}</QuoteButton>
-            <button type="button" onClick={() => setOpen((o) => !o)} className="-mr-2 rounded-full p-2.5 text-ink xl:hidden" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"}>
+            <button type="button" onClick={() => setOpen((o) => !o)} className={`-mr-2 rounded-full p-2.5 xl:hidden ${over ? "text-white" : "text-ink"}`} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"}>
               <Icon name={open ? "close" : "menu"} className="h-6 w-6" />
             </button>
           </div>
@@ -110,6 +118,11 @@ export function Header({ settings, navPhotos = {} }: Props) {
           </div>
         </nav>
       </div>
+
+      {/* Floating quote button once the visitor has scrolled past the first screen (desktop; phones have the bottom bar) */}
+      <div className={`fixed bottom-6 right-6 z-30 hidden transition-all duration-500 md:block print:hidden ${pill && !open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"}`} aria-hidden={!pill || open} inert={!pill || open}>
+        <QuoteButton formKey={settings.headerCta.formKey} className="btn-primary !h-12 shadow-[0_18px_40px_-16px_rgb(20_40_30/0.6)]">{settings.headerCta.label}</QuoteButton>
+      </div>
     </>
   );
 }
@@ -118,6 +131,7 @@ function Chevron() {
   return <svg viewBox="0 0 12 8" className="ml-1.5 inline h-2 w-2.5 opacity-60" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>;
 }
 
-function navCls(active: boolean) {
-  return `inline-flex items-center whitespace-nowrap py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors ${active ? "text-ink" : "text-ink/70 hover:text-ink"}`;
+function navCls(active: boolean, over = false) {
+  const tone = over ? (active ? "text-white" : "text-white/80 hover:text-white") : active ? "text-ink" : "text-ink/70 hover:text-ink";
+  return `inline-flex items-center whitespace-nowrap py-2 text-[11.5px] font-semibold uppercase tracking-[0.14em] transition-colors duration-500 ${tone}`;
 }

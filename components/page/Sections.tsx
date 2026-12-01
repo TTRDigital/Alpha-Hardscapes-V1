@@ -3,6 +3,7 @@ import { RichText } from "@/components/blocks/RichText";
 import { Img } from "@/components/ui/Img";
 import { BeforeAfterRow, Boxes, Buttons, CheckList, FaqList, FeatureCards, FlashCards, FormCard, Gallery, Heading, HtmlEmbed, MapEmbed, PhoneLink, PhotoTiles, Reviews, Video, featureItems, isPhoneBox } from "./atoms";
 import { createPicker, type Picker } from "@/lib/photos";
+import { Words } from "@/components/ui/Words";
 import { BoxStack, StoryCard, SubCards, fitsPinned, subGroups } from "./stories";
 
 /**
@@ -212,7 +213,7 @@ function HeadRow({ atoms, settings, dark }: { atoms: Atom[]; settings: SiteSetti
 
 type Item = { kind: "one"; s: Section; layout: Layout } | { kind: "stories"; list: Section[] };
 
-export function Sections({ sections: input, settings, pick: givenPick, endsPage = true }: { sections: Section[]; settings: SiteSettings; numbered?: boolean; toneStart?: number; pick?: Picker; topic?: string; endsPage?: boolean }) {
+export function Sections({ sections: input, settings, pick: givenPick, endsPage = true, closingImg }: { sections: Section[]; settings: SiteSettings; numbered?: boolean; toneStart?: number; pick?: Picker; topic?: string; endsPage?: boolean; closingImg?: ImgT | null }) {
   const sections = splitSections(input);
   const pick = givenPick || createPicker(photosIn(sections));
   // Never two dark tile sections in a row
@@ -256,24 +257,15 @@ export function Sections({ sections: input, settings, pick: givenPick, endsPage 
         if (layout === "cta") {
           const rts = s.atoms.filter((a) => a._type === "rt");
           const btns = s.atoms.filter((a): a is ButtonAtom => a._type === "btn");
-          const img = pick(mainHeading(s));
+          const img = closingImg || pick(mainHeading(s));
           return (
-            <section key={s._key} id={s.anchor} className="scroll-mt-24 bg-paper">
-              <div className="container-x py-12 sm:py-16">
-                <div className="relative isolate overflow-hidden rounded-[28px] bg-basalt px-7 py-16 text-white sm:px-14 sm:py-24">
-                  {img && <Img image={img} fill loading="lazy" sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover opacity-50" />}
-                  <div className="absolute inset-0 -z-10 bg-gradient-to-r from-basalt via-basalt/85 to-basalt/30" aria-hidden="true" />
-                  <div className="relative grid gap-10 lg:grid-cols-12 lg:items-end">
-                    <div className="lg:col-span-7">
-                      <Rule dark />
-                      {heads.map((h) => <Heading key={h._key} a={h} dark className={h.level < 5 ? "h-caps text-white" : "mb-5"} />)}
-                      {rts.map((r) => r._type === "rt" && <RichText key={r._key} value={r.body} plain className="mt-6 max-w-xl text-[16px] leading-[1.85] text-white/75 [&_a]:text-white [&_a]:underline [&_p+p]:mt-3" />)}
-                    </div>
-                    <div className="lg:col-span-5 lg:flex lg:justify-end">
-                      <Buttons items={btns} dark context={headingText(s)} />
-                    </div>
-                  </div>
-                </div>
+            <section key={s._key} id={s.anchor} className="relative isolate scroll-mt-24 overflow-hidden bg-basalt text-white">
+              {img && <Img image={img} fill loading="lazy" sizes="100vw" className="-z-20 object-cover" />}
+              <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(14_40_29/0.55),rgb(14_40_29/0.8))]" aria-hidden="true" />
+              <div className="container-x flex min-h-[520px] flex-col items-center justify-center py-24 text-center sm:min-h-[620px]">
+                {heads.map((h) => (h.level < 5 ? <SplitWordsHeading key={h._key} a={h} /> : <Heading key={h._key} a={h} dark className="mb-5" />))}
+                {rts.map((r) => r._type === "rt" && <RichText key={r._key} value={r.body} plain className="mt-6 max-w-2xl text-[17px] leading-[1.75] text-white/80 [&_a]:text-white [&_a]:underline [&_p+p]:mt-3" />)}
+                {btns.length > 0 && <div className="mt-10 flex justify-center"><Buttons items={btns} dark context={headingText(s)} className="justify-center" /></div>}
               </div>
             </section>
           );
@@ -282,15 +274,13 @@ export function Sections({ sections: input, settings, pick: givenPick, endsPage 
         if (layout === "faq") {
           const photo = s.atoms.find((a) => a._type === "img");
           const side = s.atoms.filter((a) => a._type !== "faq" && a !== photo);
-          return shell("bg-mist", (
-            <div className="container-x grid gap-12 py-24 sm:py-32 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <div className="lg:sticky lg:top-32">
-                  {!startsWithEyebrow(s) && <Rule />}<Stack atoms={side} settings={settings} />
-                  {photo && photo._type === "img" && <div className="mt-10 max-w-md"><PhotoFrame img={photo.image} /></div>}
-                </div>
+          return shell("bg-paper", (
+            <div className="container-x py-24 sm:py-32">
+              <div className="mx-auto max-w-3xl text-center [&_.max-w-\[46rem\]]:mx-auto [&_p]:mx-auto">
+                <Stack atoms={side} settings={settings} />
               </div>
-              <div className="lg:col-span-7">{s.atoms.filter((a) => a._type === "faq").map((a) => a._type === "faq" && <FaqList key={a._key} a={a} />)}</div>
+              {photo && photo._type === "img" && <figure className="relative mx-auto mt-12 aspect-[21/9] max-w-3xl overflow-hidden rounded-[22px]"><Img image={photo.image} fill loading="lazy" sizes="(min-width: 768px) 768px, 100vw" className="object-cover" /></figure>}
+              <div className="mx-auto mt-12 max-w-3xl">{s.atoms.filter((a) => a._type === "faq").map((a) => a._type === "faq" && <FaqList key={a._key} a={a} />)}</div>
             </div>
           ));
         }
@@ -414,4 +404,11 @@ function PhotoFrame({ img }: { img: ImgT }) {
       <Img image={img} fill loading="lazy" sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
     </figure>
   );
+}
+
+/** A closing title on a photo: large, white, words rising in, the last word in the italic serif. */
+function SplitWordsHeading({ a }: { a: HeadingAtom }) {
+  const level = Math.min(Math.max(a.level || 2, 1), 6);
+  const Tag = `h${level}` as "h2";
+  return <Tag className="split h-xl max-w-4xl text-white" data-split=""><Words text={a.text} level={Math.min(level, 2)} /></Tag>;
 }

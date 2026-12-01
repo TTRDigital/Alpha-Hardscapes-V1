@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Geist } from "next/font/google";
+import { Inter, Instrument_Serif, Sora } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
-// Headings: a light serif display face. Body and labels: Geist. Two families in total.
-const serif = Cormorant_Garamond({ subsets: ["latin"], variable: "--font-serif", display: "swap", weight: ["400", "500"] });
+// Headings: Sora (bold, tight). One word per main heading in Instrument Serif italic. Body: Inter.
+const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap", weight: ["500", "600", "700"] });
+const accent = Instrument_Serif({ subsets: ["latin"], variable: "--font-accent", display: "swap", weight: "400", style: "italic" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -13,11 +14,11 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: "/images/brand/favicon.ico" }, { url: "/images/brand/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/images/brand/apple-touch-icon.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#f6f4ee", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#f6f5f2", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} ${serif.variable}`}>
+    <html lang="en" className={`${inter.variable} ${sora.variable} ${accent.variable}`}>
       <body>{children}</body>
     </html>
   );

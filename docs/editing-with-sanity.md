@@ -52,9 +52,15 @@ The site chooses the layout by itself from the blocks in a section, so every pag
 - **The last section with only a heading, text and a button** → a dark photo band at the bottom of the page.
 - The opening text under the top photo is shown centred, as a short statement.
 
-**Every page moves the same way.** Headings rise in word by word, the top photo slowly zooms as visitors scroll, and blocks fade up as they come into view. A text section on its own shows over a full-width photo that moves slower than the page; a run of them alternates stacking cards with those photo bands, and short ones (a heading and a line) sit together as photo tiles. Feature boxes and bold-titled lists alternate between the service list with a pinned photo and photo cards; “Why” boxes alternate between the dark band with a moving strip of their titles and photo tiles; a heading with “Process” or “Step” puts the boxes on a rail that moves sideways; project photos drift in two rows; reviews move in a strip.
+**Every page moves the same way** (the look follows YardVida and ORA World, as asked by TTR). Headings are set in Sora; the last word of a main heading is shown in an italic serif (same word, only the type changes). Headings rise in word by word, the top photo slowly zooms as visitors scroll, and blocks fade up as they come into view.
 
-**The home page** uses the same moving designs, built from the same blocks, so editing works the same way: the crew reel with an opening statement that lights up as visitors scroll; the service boxes as a list of large names with the photo of the one in view; the process boxes on a rail that moves sideways while scrolling; the “Why” boxes on a dark band with a moving strip of their titles; the project photos in two drifting rows; one large before-and-after with thumbnails; a moving strip of Google reviews; and the service area over a full-width photo. Visitors who turn on “reduce motion” on their device see everything still.
+- **Feature boxes / bold-titled lists** → expanding panels: one service is open with its photo and text, the others are slim columns with their number and name; scrolling (or a click) opens the next.
+- **Boxes under a heading with “Process” or “Step”** → a list where the step in view is raised and a green card beside it shows the step number and progress.
+- **Boxes under a heading with “Why” or “Choose”** → a green checklist that ticks itself as visitors scroll, with a ring counting the reasons.
+- **Photo gallery** → one large photo with numbered thumbnails, moving on by itself.
+- **Before & after** → a row of drag sliders with captions.
+- **Text sections** → a full-width photo with a frosted panel when a job photo truly shows the subject; otherwise the words with the list as rows, on alternating light and sand backgrounds. Short ones sit together as tiles.
+- **FAQ** → a centred title and white question cards. **Closing call to action** → large centred words over the page's photo.
 
 The first section's photo (the page's **Main photo**) fills the top of the page with the main heading over it. On the home page the top is the background video, and the first section holds the crew reel.
 

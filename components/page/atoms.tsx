@@ -7,6 +7,7 @@ import { Img } from "@/components/ui/Img";
 import { Icon } from "@/components/ui/Icon";
 import { Carousel } from "@/components/ui/Carousel";
 import { ClampText } from "@/components/ui/ClampText";
+import { Words } from "@/components/ui/Words";
 import { BeforeAfter } from "@/components/ui/BeforeAfter";
 import { GalleryFilter } from "@/components/ui/GalleryFilter";
 import type { Picker } from "@/lib/photos";
@@ -29,9 +30,7 @@ export function Heading({ a, className = "", dark }: { a: HeadingAtom; className
   const cls = `${level >= 5 && dark ? "eyebrow-light" : H_CLASS[level]} ${className}`;
   if (level === 2 && !a.href) {
     // Section titles: the words rise into place as the title comes into view
-    let k = 0;
-    const parts = a.text.replace(/\n/g, " ").split(/(\s+)/).filter(Boolean);
-    return <Tag className={`split ${cls}`} data-split="">{parts.map((w, i) => (/^\s+$/.test(w) ? " " : <span key={i} className="sw"><span style={{ "--i": k++ } as React.CSSProperties}>{w}</span></span>))}</Tag>;
+    return <Tag className={`split ${cls}`} data-split=""><Words text={a.text} level={level} /></Tag>;
   }
   return <Tag className={cls}>{a.href ? <SmartLink href={a.href} className="hover:underline">{text}</SmartLink> : text}</Tag>;
 }
@@ -123,14 +122,16 @@ export function CheckList({ a, dark }: { a: ListAtom; dark?: boolean }) {
 /* ---------- FAQ ---------- */
 export function FaqList({ a }: { a: FaqAtom }) {
   return (
-    <div className="border-b border-line">
+    <div className="grid gap-3">
       {a.items.map((q) => (
-        <details key={q._key} className="faq group border-t border-line">
-          <summary className="flex cursor-pointer list-none items-start justify-between gap-8 py-6">
-            <span className="h-sm text-ink">{q.question}</span>
-            <span className="faq-icon mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-lg leading-none text-ink ring-1 ring-ink/15 transition-transform duration-200" aria-hidden="true">+</span>
+        <details key={q._key} className="faq group rounded-[18px] bg-white px-6 shadow-[0_10px_30px_-24px_rgb(20_40_30/0.45)] ring-1 ring-line/80 transition-shadow open:shadow-[var(--shadow-card)] sm:px-7">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5">
+            <span className="font-display text-[16.5px] font-semibold leading-snug tracking-[-0.01em] text-ink">{q.question}</span>
+            <span className="faq-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-paper text-ink transition-transform duration-300" aria-hidden="true">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 5v14M5 12h14" /></svg>
+            </span>
           </summary>
-          <div className="pb-7 pr-12 text-[15.5px] leading-[1.9] text-muted [&_a]:text-ink [&_a]:underline [&_p+p]:mt-3 [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5">
+          <div className="pb-6 pr-10 text-[15.5px] leading-[1.8] text-muted [&_a]:text-ink [&_a]:underline [&_p+p]:mt-3 [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5">
             <RichText plain value={q.answer} />
           </div>
         </details>

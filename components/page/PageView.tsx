@@ -97,7 +97,7 @@ export function PageView({ page, settings }: Props) {
   if (!hero) {
     return (
       <div className="pt-20">
-        <MotionSections sections={sections} settings={settings} pick={pick} topic={topic} />
+        <MotionSections sections={sections} settings={settings} pick={pick} topic={topic} closingImg={heroImg} />
       </div>
     );
   }
@@ -111,7 +111,7 @@ export function PageView({ page, settings }: Props) {
     // No photo (thank-you, legal and list pages): a dark band with the heading and opening text.
     return (
       <>
-        <section className="bg-basalt pt-20 text-white">
+        <section data-hero="dark" className="bg-basalt pt-20 text-white">
           <div className="container-x py-16 sm:py-24">
             <HeroHeadings heads={heads} dark />
             {introAtoms.map((a) => a._type === "rt" ? <RichText key={a._key} value={a.body} plain className="mt-7 max-w-2xl text-[1.0625rem] leading-[1.85] text-white/75 [&_a]:text-white [&_a]:underline [&_p+p]:mt-3" /> : a._type === "list" ? <div key={a._key} className="mt-7 max-w-2xl"><CheckList a={a} dark /></div> : null)}
@@ -120,14 +120,14 @@ export function PageView({ page, settings }: Props) {
           </div>
         </section>
         {(form || introAtoms.some((a) => a._type === "html")) && <Intro rest={introAtoms.filter((a) => a._type === "html")} form={form} formHeading={formHeading} settings={settings} />}
-        <MotionSections sections={below} settings={settings} pick={pick} topic={topic} />
+        <MotionSections sections={below} settings={settings} pick={pick} topic={topic} closingImg={heroImg} />
       </>
     );
   }
 
   return (
     <>
-      <section className="relative isolate flex min-h-[560px] items-end overflow-hidden bg-basalt pt-20 text-white h-[78svh] max-h-[820px]">
+      <section data-hero="dark" className="relative isolate flex h-[88svh] max-h-[880px] min-h-[560px] items-end overflow-hidden bg-basalt pt-20 text-white">
         <ScrollVar name="--hp" mode="leave" />
         <div className="hero-media absolute inset-0 -z-10">
           <Img image={heroImg} fill preload fetchPriority="high" quality={65} sizes="100vw" className="object-cover" />
@@ -145,7 +145,7 @@ export function PageView({ page, settings }: Props) {
         </div>
       </section>
       <Intro rest={introAtoms} form={form} formHeading={formHeading} settings={settings} pick={pick} topic={topic} />
-      <MotionSections sections={below} settings={settings} pick={pick} topic={topic} />
+      <MotionSections sections={below} settings={settings} pick={pick} topic={topic} closingImg={heroImg} />
     </>
   );
 }
@@ -167,23 +167,22 @@ export function HomeView({ page, settings }: Props) {
   const jump: ButtonAtom | null = form && formHeading ? { _type: "btn", _key: "jump", label: formHeading.text, href: "#quote-form" } : null;
   return (
     <>
-      <section className="relative isolate mt-20 flex h-[calc(100svh-5rem)] max-h-[900px] min-h-[560px] items-end overflow-hidden bg-basalt text-white">
+      <section data-hero="dark" className="relative isolate flex h-[100svh] max-h-[1000px] min-h-[600px] items-center justify-center overflow-hidden bg-basalt text-white">
         <ScrollVar name="--hp" mode="leave" />
         <div className="hero-media absolute inset-0 -z-10">
           {poster && <Img image={poster} fill preload fetchPriority="high" quality={65} sizes="100vw" className="-z-20 object-cover" />}
           {settings.heroVideoUrl && <HeroVideo src={settings.heroVideoUrl} />}
         </div>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-basalt/85 via-basalt/30 to-transparent" aria-hidden="true" />
-        <div className="hero-copy container-x pb-12 sm:pb-16">
-          {heads.map((h) => (h.level === 1 ? <SplitHeading key={h._key} a={h} onLoad className="h-display max-w-4xl text-white" /> : <HeroHeadings key={h._key} heads={[h]} dark display />))}
-          <span className="hero-fade mt-8 block h-px w-16 bg-white/50" aria-hidden="true" />
-          <div className="hero-fade mt-8 flex flex-wrap gap-3">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgb(10_30_22/0.55),rgb(10_30_22/0.25)_60%,rgb(10_30_22/0.55))]" aria-hidden="true" />
+        <div className="hero-copy container-x flex flex-col items-center pt-16 text-center">
+          {heads.map((h) => (h.level === 1 ? <SplitHeading key={h._key} a={h} onLoad className="h-display max-w-5xl text-white [text-shadow:0_2px_30px_rgb(0_0_0/0.25)]" /> : <HeroHeadings key={h._key} heads={[h]} dark display />))}
+          <div className="hero-fade mt-10 flex flex-wrap items-center justify-center gap-3">
             {jump && <Buttons items={[jump]} dark />}
             {buttons.length > 0 && <Buttons items={buttons} dark />}
             {phone && <PhoneLink a={phone} dark />}
           </div>
         </div>
-        <span className="scroll-cue absolute bottom-10 right-8 hidden h-16 w-px overflow-hidden bg-white/25 sm:block" aria-hidden="true"><span className="block h-6 w-px bg-white" /></span>
+        <span className="scroll-cue absolute bottom-8 left-1/2 hidden h-14 w-px -translate-x-1/2 overflow-hidden bg-white/25 sm:block" aria-hidden="true"><span className="block h-6 w-px bg-white" /></span>
       </section>
       <HomeSections sections={body} settings={settings} pick={createPicker([...photosIn(page.sections), ...(settings.heroPoster ? [settings.heroPoster.src] : [])])} />
       {(closing || form) && <Closing section={closing} form={form} formHeading={formHeading} settings={settings} />}
@@ -197,20 +196,22 @@ function Closing({ section, form, formHeading, settings }: { section?: Section; 
   const rts = section?.atoms.filter((a) => a._type === "rt") || [];
   const btns = section?.atoms.filter((a): a is ButtonAtom => a._type === "btn") || [];
   return (
-    <section className="bg-basalt text-white">
-      <div className="container-x grid gap-14 py-20 sm:py-28 lg:grid-cols-12 lg:gap-16">
+    <section className="relative isolate overflow-hidden bg-basalt text-white">
+      {settings.heroPoster && <Img image={{ ...settings.heroPoster, alt: "" }} fill loading="lazy" sizes="100vw" className="-z-20 object-cover" />}
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(14_40_29/0.92),rgb(14_40_29/0.75)_55%,rgb(14_40_29/0.55))]" aria-hidden="true" />
+      <div className="container-x grid gap-14 py-24 sm:py-32 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-6 lg:pt-6">
-          {heads.map((h) => <Heading key={h._key} a={h} dark className="h-caps text-white" />)}
-          {rts.map((r) => r._type === "rt" && <RichText key={r._key} value={r.body} plain className="mt-7 max-w-xl text-[16px] leading-[1.9] text-white/70 [&_a]:text-white [&_a]:underline [&_p+p]:mt-3" />)}
+          {heads.map((h) => <SplitHeading key={h._key} a={h} className="h-xl text-white" />)}
+          {rts.map((r) => r._type === "rt" && <RichText key={r._key} value={r.body} plain className="mt-7 max-w-xl text-[16.5px] leading-[1.8] text-white/75 [&_a]:text-white [&_a]:underline [&_p+p]:mt-3" />)}
           {btns.length > 0 && <Buttons items={btns} dark className="mt-10" />}
-          <div className="mt-10 grid gap-1.5 text-[15px] text-white/70">
-            <a href={`tel:${settings.phoneE164}`} className="font-display text-[2rem] leading-tight text-white hover:text-lime-light">{settings.phone}</a>
+          <div className="mt-12 grid gap-2 border-t border-white/15 pt-8 text-[15px] text-white/70">
+            <a href={`tel:${settings.phoneE164}`} className="font-display text-[2.2rem] font-semibold leading-tight tracking-[-0.03em] text-white hover:text-lime-light">{settings.phone}</a>
             {settings.email && <a href={`mailto:${settings.email}`} className="hover:text-white">{settings.email}</a>}
           </div>
         </div>
         {form && form._type === "form" && (
-          <div className="reveal lg:col-span-6">
-            <FormCard formKey={form.formKey} settings={settings} heading={formHeading} />
+          <div data-reveal="" className="lg:col-span-6">
+            <FormCard formKey={form.formKey} settings={settings} heading={formHeading} className="!rounded-[28px] shadow-[0_50px_100px_-40px_rgb(0_0_0/0.6)]" />
           </div>
         )}
       </div>
@@ -309,7 +310,7 @@ export function ArchiveView({ page, settings, posts }: Props & { posts: (PostLit
       {hasH1 ? (
         <PageView page={{ ...page, heroImage: null }} settings={settings} />
       ) : (
-        <section className="bg-basalt pt-20 text-white">
+        <section data-hero="dark" className="bg-basalt pt-20 text-white">
           <div className="container-x py-16 sm:py-24">
             <h1 className="h-xl max-w-4xl text-white">{page.heading || page.title}</h1>
             {page.sections.map((s) => s.atoms.map((a) => a._type === "rt" && <RichText key={a._key} value={a.body} plain className="mt-7 max-w-2xl text-[1.0625rem] leading-[1.85] text-white/75" />))}

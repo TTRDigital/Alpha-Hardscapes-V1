@@ -25,7 +25,7 @@ const RULES: [RegExp, string][] = [
   [/\bfences?\b|fencing/i, "fence"],
   [/driveways?/i, "driveway"],
   [/walkways?|\bpaths?\b|sidewalks?/i, "walkway"],
-  [/patios?|\bpavers?\b/i, "patio"],
+  [/patios?|\bpavers?\b|hardscap/i, "patio"],
   [/stamped|concrete/i, "concrete"],
   [/\bbricks?\b|brickwork/i, "brick"],
   [/natural stone|flagstone|bluestone|stone masonry|\bstone\b/i, "stone"],
@@ -35,10 +35,15 @@ const RULES: [RegExp, string][] = [
 /** Headings that are about a service or quality, not a thing you can photograph. */
 const ABSTRACT = /repair|maintenance|restor|clean ?-?up|snow|leaf|consult|planning|proposal|approval|walk-?through|follow|insur|licens|warrant|financ|estimate|quote|why|choose|trust|reputation|satisf|communicat|team|experience|craftsman|local|value|invest|efficien|durab|versatil|reliab|timely|process|how we|faq|question|contact|offer|off\b|discount/i;
 
-export const photoTagFor = (heading: string): string | null => {
-  if (!heading || ABSTRACT.test(heading)) return null;
+export const photoTagFor = (raw: string): string | null => {
+  // The company name is not a topic ("Get in Touch with Alpha Hardscapes" is about contact, not hardscapes)
+  const heading = (raw || "").replace(/alpha\s+hardscapes/gi, " ");
+  if (!heading.trim() || ABSTRACT.test(heading)) return null;
   return RULES.find(([re]) => re.test(heading))?.[1] ?? null;
 };
+
+/** What a photo was checked to show (empty when it is not one of the labelled job photos). */
+export const labelsOf = (src: string): string[] => TAGS[src] || [];
 
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
