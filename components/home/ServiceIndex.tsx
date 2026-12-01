@@ -53,11 +53,11 @@ export function ServiceIndex({ groups }: { groups: ServiceGroup[] }) {
               {g.items.map((it) => {
                 const on = it.key === active;
                 const idx = String(++n).padStart(2, "0");
-                const title = <span className={`font-display text-[clamp(1.6rem,1.2rem+1.6vw,2.6rem)] leading-[1.1] transition-colors duration-500 ${on ? "text-ink" : "text-ink/35"}`}>{it.title}</span>;
+                const title = <span className={`font-display text-[clamp(1.6rem,1.2rem+1.6vw,2.6rem)] leading-[1.1] transition-colors duration-500 ${on ? "text-ink" : "text-[#8a8880]"}`}>{it.title}</span>;
                 return (
                   <li key={it.key} data-key={it.key} ref={(el) => { if (el) rows.current.set(it.key, el); }} onMouseEnter={() => setActive(it.key)} onFocus={() => setActive(it.key)} className="border-t border-line">
                     <div className="grid grid-cols-[3rem_1fr] gap-x-4 py-6 sm:grid-cols-[4rem_1fr]">
-                      <span className={`pt-2 font-sans text-[11px] font-semibold tracking-[0.2em] transition-colors ${on ? "text-lime-ink" : "text-subtle/60"}`} aria-hidden="true">{idx}</span>
+                      <span className={`pt-2 font-sans text-[11px] font-semibold tracking-[0.2em] transition-colors ${on ? "text-lime-ink" : "text-subtle"}`} aria-hidden="true">{idx}</span>
                       <div>
                         <h3 className="m-0">{it.href ? <Link href={it.href} className="group inline-flex items-center gap-3">{title}<span className={`transition-transform duration-500 ${on ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"}`} aria-hidden="true">→</span></Link> : title}</h3>
                         <div className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${on ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>

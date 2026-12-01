@@ -2,39 +2,51 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import Lenis from "lenis";
 
 /**
- * Site-wide motion: smooth scrolling (Lenis) and fade-up reveals for every element marked
- * `data-reveal` (or the older `.reveal` class) as it enters the screen. Nothing moves for
- * visitors who ask their device to reduce motion.
+ * Site-wide motion: smooth scrolling (Lenis, started once the page is idle so it never slows
+ * the first load) and fade-up reveals for every element marked `data-reveal`, `data-split` or
+ * the older `.reveal` class as it enters the screen. Nothing moves with reduced motion.
  */
 export function MotionRoot() {
   const path = usePathname();
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95, anchors: { offset: -96 } });
-    let id = 0;
-    const raf = (t: number) => { lenis.raf(t); id = requestAnimationFrame(raf); };
-    id = requestAnimationFrame(raf);
-    document.documentElement.classList.add("smooth");
-    return () => { cancelAnimationFrame(id); lenis.destroy(); document.documentElement.classList.remove("smooth"); };
+    let stop = () => {};
+    let cancelled = false;
+    const start = async () => {
+      const { default: Lenis } = await import("lenis");
+      if (cancelled) return;
+      const lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.95, anchors: { offset: -96 } });
+      let id = 0;
+      const raf = (t: number) => { lenis.raf(t); id = requestAnimationFrame(raf); };
+      id = requestAnimationFrame(raf);
+      document.documentElement.classList.add("smooth");
+      stop = () => { cancelAnimationFrame(id); lenis.destroy(); document.documentElement.classList.remove("smooth"); };
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const later = () => (w.requestIdleCallback ? w.requestIdleCallback(start, { timeout: 4000 }) : setTimeout(start, 2500));
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
+    return () => { cancelled = true; window.removeEventListener("load", later); stop(); };
   }, []);
 
   useEffect(() => {
     const els = [...document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-in]), .reveal:not([data-in]), [data-split]:not([data-in])")];
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window);
-    // Whatever is already on screen stays as it is; only what comes into view later animates in
+    // Whatever is already on screen stays as it is; only what comes into view later animates in.
+    // Measure everything first, then write (one layout, not one per element).
     const vh = window.innerHeight;
-    els.forEach((e) => { if (still || e.getBoundingClientRect().top < vh * 0.92) e.setAttribute("data-in", ""); });
+    const tops = els.map((e) => e.getBoundingClientRect().top);
+    const later = els.filter((e, i) => { if (still || tops[i] < vh * 0.92) { e.setAttribute("data-in", ""); return false; } return true; });
     document.documentElement.classList.add("motion");
     if (still) return;
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.setAttribute("data-in", ""); io.unobserve(e.target); } }),
       { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
     );
-    els.forEach((e) => { if (!e.hasAttribute("data-in")) io.observe(e); });
+    later.forEach((e) => io.observe(e));
     return () => io.disconnect();
   }, [path]);
 

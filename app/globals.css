@@ -146,7 +146,8 @@ html.lenis, html.lenis body { height: auto; }
 .scroll-cue > span { animation: cue 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
 
 /* Statement whose words light up while scrolling */
-.hl span { opacity: clamp(0.16, calc(var(--wp, 1) * (var(--n) + 6) - var(--w)), 1); transition: opacity 0.25s linear; }
+/* (dim words stay readable: #6f6d65 still has 4.6:1 contrast on the page background) */
+.hl span { color: color-mix(in srgb, var(--color-ink) calc(clamp(0, var(--wp, 1) * (var(--n) + 6) - var(--w), 1) * 100%), #6f6d65); transition: color 0.25s linear; }
 
 /* Crew reel frame grows and straightens as it enters */
 .reel-frame > :not(span) { transform: scale(calc(0.82 + var(--rv, 1) * 0.18)) rotate(calc((1 - var(--rv, 1)) * -4deg)); transform-origin: 50% 80%; }
@@ -157,7 +158,7 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Moving strips (photos, reviews, reasons): pause on hover */
 .marquee { overflow: hidden; }
-.marquee-track { display: flex; width: max-content; animation: marquee var(--dur, 60s) linear infinite; }
+.marquee-track { display: flex; width: max-content; will-change: transform; animation: marquee var(--dur, 60s) linear infinite; }
 .marquee-track.reverse { animation-direction: reverse; }
 .marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
 @keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
