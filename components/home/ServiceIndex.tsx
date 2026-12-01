@@ -30,7 +30,7 @@ function FlashCard({ it, n, tone }: { it: ServiceItem; n: number; tone: number }
         </div>
         <div className="flip-face flip-back flex min-h-[300px] flex-col justify-between rounded-[22px] bg-lime p-7 text-ink shadow-[var(--shadow-card)] sm:min-h-[320px]">
           <div>
-            <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-ink/70" aria-hidden="true">{String(n).padStart(2, "0")}</p>
+            <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-ink" aria-hidden="true">{String(n).padStart(2, "0")}</p>
             {it.text && <p className="mt-4 text-[15.5px] leading-[1.75]">{it.text}</p>}
             {it.body && <div className="mt-4 text-[14.5px] leading-[1.7] [&_a]:underline [&_li]:mt-1 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-5">{it.body}</div>}
           </div>
