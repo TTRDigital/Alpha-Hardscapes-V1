@@ -42,7 +42,7 @@ export function WhyChecklist({ items, head }: { items: Reason[]; head: React.Rea
             </svg>
             <p className="absolute inset-0 flex flex-col items-center justify-center font-display font-semibold tracking-[-0.04em] text-white">
               <span className="text-[4rem] leading-none">{pad(done)}</span>
-              <span className="mt-1 text-[14px] tracking-[0.04em] text-white/55">/ {pad(items.length)}</span>
+              <span className="mt-1 text-[14px] tracking-[0.04em] text-white/75">/ {pad(items.length)}</span>
             </p>
           </div>
         </div>

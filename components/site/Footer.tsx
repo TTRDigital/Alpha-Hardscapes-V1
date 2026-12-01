@@ -51,7 +51,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="container-x flex flex-col gap-3 py-7 text-[12.5px] text-white/50 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-x flex flex-col gap-3 py-7 text-[12.5px] text-white/70 sm:flex-row sm:items-center sm:justify-between">
           <p>Copyright © {new Date().getFullYear()} {settings.businessName} – All Rights Reserved.</p>
           <p className="flex flex-wrap gap-x-6 gap-y-1">
             <Link href="/privacy-policy/" className="hover:text-white">Privacy Policy</Link>

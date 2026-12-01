@@ -64,11 +64,11 @@ export function PhotoViewer({ images, head }: { images: ImgT[]; head: React.Reac
       <ul ref={strip} className="no-scrollbar mt-4 flex gap-3 overflow-x-auto pb-1">
         {images.map((im, k) => (
           <li key={`${im.src}-t${k}`} className="shrink-0">
-            <button type="button" onClick={() => go(k)} aria-label={`Show photo ${k + 1}`} aria-current={k === i} className={`group block w-[112px] text-left transition-opacity sm:w-[150px] ${k === i ? "opacity-100" : "opacity-55 hover:opacity-100"}`}>
-              <span className={`relative block aspect-[4/3] overflow-hidden rounded-[12px] ring-2 transition ${k === i ? "ring-lime" : "ring-transparent"}`}>
+            <button type="button" onClick={() => go(k)} aria-label={`${pad(k + 1)} Show photo ${k + 1}`} aria-current={k === i} className="group block w-[112px] text-left sm:w-[150px]">
+              <span className={`relative block aspect-[4/3] overflow-hidden rounded-[12px] ring-2 transition ${k === i ? "ring-lime" : "opacity-55 ring-transparent group-hover:opacity-100"}`}>
                 <Img image={{ ...im, alt: "" }} fill loading="lazy" sizes="150px" className="object-cover" />
               </span>
-              <span className="mt-2 block font-display text-[12px] font-semibold tracking-[0.04em] text-subtle">{pad(k + 1)}</span>
+              <span className={`mt-2 block font-display text-[12px] font-semibold tracking-[0.04em] ${k === i ? "text-ink" : "text-subtle"}`}>{pad(k + 1)}</span>
             </button>
           </li>
         ))}
