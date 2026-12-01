@@ -139,7 +139,7 @@ export function SubCards({ groups, photos }: { groups: { head: HeadingAtom; body
   return (
     <div className={`grid gap-5 ${cols}`}>
       {groups.map((g, i) => (
-        <article key={g.head._key} className="card flex flex-col overflow-hidden">
+        <article key={g.head._key} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className="card flex flex-col overflow-hidden">
           <div className="relative aspect-[16/10] bg-mist"><Img image={photos[i]} fill loading="lazy" sizes="(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw" className="object-cover" /></div>
           <div className="flex flex-1 flex-col p-6 sm:p-8">
             <Heading a={g.head} className="h-sm text-ink" />

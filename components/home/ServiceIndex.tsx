@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { Img as ImgT } from "@/lib/types";
 import { Img } from "@/components/ui/Img";
 
-export type ServiceItem = { key: string; title: string; text?: string; href?: string; img: ImgT };
+export type ServiceItem = { key: string; title: string; text?: string; body?: React.ReactNode; href?: string; img: ImgT };
 export type ServiceGroup = { key: string; heading: React.ReactNode; intro?: React.ReactNode; buttons?: React.ReactNode; items: ServiceItem[] };
 
 /**
@@ -64,6 +64,7 @@ export function ServiceIndex({ groups }: { groups: ServiceGroup[] }) {
                           <div className="overflow-hidden">
                             <div className="relative mt-5 aspect-[16/10] overflow-hidden rounded-[18px] lg:hidden"><Img image={it.img} fill loading="lazy" sizes="90vw" className="object-cover" /></div>
                             {it.text && <p className="mt-4 max-w-lg pb-1 text-[15px] leading-[1.8] text-muted">{it.text}</p>}
+                            {it.body && <div className="mt-4 max-w-lg pb-1 text-[15px] leading-[1.8] text-muted [&_a]:text-ink [&_a]:underline [&_li]:mt-1 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-5">{it.body}</div>}
                           </div>
                         </div>
                       </div>

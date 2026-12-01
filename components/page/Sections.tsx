@@ -133,7 +133,7 @@ function RunView({ run, settings, dark, context, compact }: { run: Run; settings
 }
 
 /** Runs one after the other, with a quiet rhythm between them. */
-function Stack({ atoms, settings, dark, compact }: { atoms: Atom[]; settings: SiteSettings; dark?: boolean; compact?: boolean }) {
+export function Stack({ atoms, settings, dark, compact }: { atoms: Atom[]; settings: SiteSettings; dark?: boolean; compact?: boolean }) {
   const runs = toRuns(atoms);
   return (
     <>
@@ -210,12 +210,12 @@ function HeadRow({ atoms, settings, dark }: { atoms: Atom[]; settings: SiteSetti
 
 type Item = { kind: "one"; s: Section; layout: Layout } | { kind: "stories"; list: Section[] };
 
-export function Sections({ sections: input, settings, pick: givenPick, topic = "" }: { sections: Section[]; settings: SiteSettings; numbered?: boolean; toneStart?: number; pick?: Picker; topic?: string }) {
+export function Sections({ sections: input, settings, pick: givenPick, topic = "", endsPage = true }: { sections: Section[]; settings: SiteSettings; numbered?: boolean; toneStart?: number; pick?: Picker; topic?: string; endsPage?: boolean }) {
   const sections = splitSections(input);
   const pick = givenPick || createPicker(photosIn(sections), topic);
   // Never two dark tile sections in a row
   const layouts = sections.reduce<Layout[]>((acc, s, i) => {
-    const l = layoutOf(s, i === sections.length - 1);
+    const l = layoutOf(s, endsPage && i === sections.length - 1);
     return [...acc, l === "tiles" && acc[i - 1] === "tiles" ? "flash" : l];
   }, []);
   // Consecutive story cards share one stack (they pin and pile up as the page scrolls)

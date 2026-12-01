@@ -7,7 +7,7 @@ import { formatDate, plainText, readingTime } from "@/lib/site";
 import { Buttons, CheckList, FormCard, Heading, HtmlEmbed, PhoneLink, isPhoneBox } from "./atoms";
 import { Sections, layoutOf, photosIn, splitSections } from "./Sections";
 import { createPicker, type Picker } from "@/lib/photos";
-import { HomeSections, SplitHeading } from "@/components/home/HomeSections";
+import { HomeSections, MotionSections, SplitHeading, plainWords } from "@/components/home/HomeSections";
 import { ScrollVar } from "@/components/motion/ScrollVar";
 
 type Props = { page: Page; settings: SiteSettings };
@@ -45,7 +45,7 @@ function HeroHeadings({ heads, dark, display = false }: { heads: HeadingAtom[]; 
   return (
     <>
       {heads.map((h) => (
-        <Heading key={h._key} a={h} dark={dark} className={h.level === 1 ? `${display ? "h-display" : "h-xl"} max-w-4xl ${dark ? "text-white" : "text-ink"}` : h.level >= 5 ? "mb-6" : `mt-5 max-w-3xl !text-[clamp(1.25rem,1.1rem+0.6vw,1.6rem)] ${dark ? "text-white/85" : "text-muted"}`} />
+        h.level === 1 ? <SplitHeading key={h._key} a={h} onLoad className={`${display ? "h-display" : "h-xl"} max-w-4xl ${dark ? "text-white" : "text-ink"}`} /> : <Heading key={h._key} a={h} dark={dark} className={h.level === 1 ? `${display ? "h-display" : "h-xl"} max-w-4xl ${dark ? "text-white" : "text-ink"}` : h.level >= 5 ? "mb-6" : `mt-5 max-w-3xl !text-[clamp(1.25rem,1.1rem+0.6vw,1.6rem)] ${dark ? "text-white/85" : "text-muted"}`} />
       ))}
     </>
   );
@@ -63,7 +63,12 @@ function Intro({ rest, form, formHeading, settings }: { rest: Atom[]; form?: Ato
         <div className={form ? "lg:col-span-7" : centred ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
           {centred && <span className="mx-auto mb-9 block h-px w-12 bg-lime-ink/60" aria-hidden="true" />}
           {text.map((a, i) =>
-            a._type === "rt" ? (
+            a._type === "rt" && i === 0 && centred && plainWords(a) ? (
+              <p key={a._key} className="hl relative text-[1.125rem] leading-[1.8] sm:text-[1.3125rem]" style={{ "--n": plainWords(a)!.length } as React.CSSProperties}>
+                <ScrollVar name="--wp" from={0.1} to={0.55} />
+                {plainWords(a)!.map((x, k, all) => <span key={k} style={{ "--w": k } as React.CSSProperties}>{x}{k < all.length - 1 ? " " : ""}</span>)}
+              </p>
+            ) : a._type === "rt" ? (
               <RichText key={a._key} value={a.body} className={`${i === 0 && centred ? "!text-[1.125rem] sm:!text-[1.3125rem] !leading-[1.8] !text-ink-700" : "!text-[1.0625rem] sm:!text-[1.125rem] !leading-[1.85]"} [&>p:first-child]:mt-0 ${i ? "mt-5" : ""}`} />
             ) : a._type === "list" ? (
               <div key={a._key} className="mt-7"><CheckList a={a} /></div>
@@ -89,7 +94,7 @@ export function PageView({ page, settings }: Props) {
   if (!hero) {
     return (
       <div className="pt-20">
-        <Sections sections={sections} settings={settings} pick={pick} topic={topic} />
+        <MotionSections sections={sections} settings={settings} pick={pick} topic={topic} />
       </div>
     );
   }
@@ -112,7 +117,7 @@ export function PageView({ page, settings }: Props) {
           </div>
         </section>
         {(form || introAtoms.some((a) => a._type === "html")) && <Intro rest={introAtoms.filter((a) => a._type === "html")} form={form} formHeading={formHeading} settings={settings} />}
-        <Sections sections={below} settings={settings} pick={pick} topic={topic} />
+        <MotionSections sections={below} settings={settings} pick={pick} topic={topic} />
       </>
     );
   }
@@ -120,13 +125,16 @@ export function PageView({ page, settings }: Props) {
   return (
     <>
       <section className="relative isolate flex min-h-[560px] items-end overflow-hidden bg-basalt pt-20 text-white h-[78svh] max-h-[820px]">
-        <Img image={heroImg} fill preload fetchPriority="high" quality={65} sizes="100vw" className="-z-20 object-cover" />
+        <ScrollVar name="--hp" mode="leave" />
+        <div className="hero-media absolute inset-0 -z-10">
+          <Img image={heroImg} fill preload fetchPriority="high" quality={65} sizes="100vw" className="object-cover" />
+        </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-basalt/90 via-basalt/45 to-basalt/10" aria-hidden="true" />
-        <div className="container-x pb-12 sm:pb-16">
+        <div className="hero-copy container-x pb-12 sm:pb-16">
           <HeroHeadings heads={heads} dark />
-          <span className="mt-7 block h-px w-16 bg-white/50" aria-hidden="true" />
+          <span className="hero-fade mt-7 block h-px w-16 bg-white/50" aria-hidden="true" />
           {(buttons.length > 0 || phone) && (
-            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <div className="hero-fade mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
               {buttons.length > 0 && <Buttons items={buttons} dark />}
               {phone && <PhoneLink a={phone} dark />}
             </div>
@@ -134,7 +142,7 @@ export function PageView({ page, settings }: Props) {
         </div>
       </section>
       <Intro rest={introAtoms} form={form} formHeading={formHeading} settings={settings} pick={pick} topic={topic} />
-      <Sections sections={below} settings={settings} pick={pick} topic={topic} />
+      <MotionSections sections={below} settings={settings} pick={pick} topic={topic} />
     </>
   );
 }

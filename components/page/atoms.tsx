@@ -27,6 +27,12 @@ export function Heading({ a, className = "", dark }: { a: HeadingAtom; className
     </span>
   ));
   const cls = `${level >= 5 && dark ? "eyebrow-light" : H_CLASS[level]} ${className}`;
+  if (level === 2 && !a.href) {
+    // Section titles: the words rise into place as the title comes into view
+    let k = 0;
+    const parts = a.text.replace(/\n/g, " ").split(/(\s+)/).filter(Boolean);
+    return <Tag className={`split ${cls}`} data-split="">{parts.map((w, i) => (/^\s+$/.test(w) ? " " : <span key={i} className="sw"><span style={{ "--i": k++ } as React.CSSProperties}>{w}</span></span>))}</Tag>;
+  }
   return <Tag className={cls}>{a.href ? <SmartLink href={a.href} className="hover:underline">{text}</SmartLink> : text}</Tag>;
 }
 
@@ -272,7 +278,7 @@ export function PhotoTiles({ items, pick }: { items: BoxAtom[]; pick?: Picker })
         // Fill the 3-column grid without gaps: 4 or 7 tiles -> first and last span two columns; 5 or 8 -> the last one does
         const big = n >= 4 && ((n % 3 === 1 && (i === 0 || i === n - 1)) || (n % 3 === 2 && i === n - 1));
         return (
-          <article key={b._key} className={`relative isolate flex min-h-[380px] w-[84%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[18px] bg-basalt-soft p-7 sm:min-h-[340px] sm:w-auto ${big ? "lg:col-span-2" : ""}`}>
+          <article key={b._key} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className={`relative isolate flex min-h-[380px] w-[84%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[18px] bg-basalt-soft p-7 sm:min-h-[340px] sm:w-auto ${big ? "lg:col-span-2" : ""}`}>
             {img && <Img image={img} fill loading="lazy" sizes={big ? "(min-width: 1024px) 800px, 100vw" : "(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"} className="-z-20 object-cover" />}
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-basalt via-basalt/75 to-basalt/10" aria-hidden="true" />
             <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-lime-light">{String(i + 1).padStart(2, "0")}</span>
@@ -308,7 +314,7 @@ export function FeatureCards({ a, pick }: { a: ListAtom; pick?: Picker }) {
       {items.map((it, i) => {
         const img = pick ? pick(`${it.title} ${it.text}`) : null;
         return (
-          <article key={it._key} className="card flex flex-col overflow-hidden">
+          <article key={it._key} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className="card flex flex-col overflow-hidden">
             {img && <div className="relative aspect-[16/10] bg-mist"><Img image={img} fill loading="lazy" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover" /></div>}
             <div className="p-6 sm:p-7">
               <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-lime-ink">{String(i + 1).padStart(2, "0")}</span>
