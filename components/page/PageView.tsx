@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Atom, BoxAtom, ButtonAtom, HeadingAtom, Img as ImgT, Page, Section, SiteSettings } from "@/lib/types";
 import { RichText } from "@/components/blocks/RichText";
 import { Img } from "@/components/ui/Img";
+import { ClampText } from "@/components/ui/ClampText";
 import { HeroVideo } from "@/components/blocks/HeroVideo";
 import { formatDate, plainText, readingTime } from "@/lib/site";
 import { Buttons, CheckList, FormCard, Heading, HtmlEmbed, PhoneLink, isPhoneBox } from "./atoms";
@@ -64,10 +65,12 @@ function Intro({ rest, form, formHeading, settings }: { rest: Atom[]; form?: Ato
           {centred && <span className="mx-auto mb-9 block h-px w-12 bg-lime-ink/60" aria-hidden="true" />}
           {text.map((a, i) =>
             a._type === "rt" && i === 0 && centred && plainWords(a) ? (
-              <p key={a._key} className="hl relative text-[1.125rem] leading-[1.8] sm:text-[1.3125rem]" style={{ "--n": plainWords(a)!.length } as React.CSSProperties}>
-                <ScrollVar name="--wp" from={0.1} to={0.55} />
-                {plainWords(a)!.map((x, k, all) => <span key={k} style={{ "--w": k } as React.CSSProperties}>{x}{k < all.length - 1 ? " " : ""}</span>)}
-              </p>
+              <ClampText key={a._key} lines={4} className="text-[1.0625rem] leading-[1.8] sm:text-[1.1875rem]">
+                <p className="hl relative" style={{ "--n": plainWords(a)!.length } as React.CSSProperties}>
+                  <ScrollVar name="--wp" from={0.1} to={0.5} />
+                  {plainWords(a)!.map((x, k, all) => <span key={k} style={{ "--w": k } as React.CSSProperties}>{x}{k < all.length - 1 ? " " : ""}</span>)}
+                </p>
+              </ClampText>
             ) : a._type === "rt" ? (
               <RichText key={a._key} value={a.body} className={`${i === 0 && centred ? "!text-[1.125rem] sm:!text-[1.3125rem] !leading-[1.8] !text-ink-700" : "!text-[1.0625rem] sm:!text-[1.125rem] !leading-[1.85]"} [&>p:first-child]:mt-0 ${i ? "mt-5" : ""}`} />
             ) : a._type === "list" ? (
@@ -90,7 +93,7 @@ export function PageView({ page, settings }: Props) {
   // is the same photo left out further down (otherwise it would be missing from the page).
   const sections = hero ? withoutImage(rest, heroImg) : rest;
   const topic = `${page.title} ${page.path.replace(/[-/]/g, " ")}`;
-  const pick = createPicker([...photosIn(page.sections), ...(heroImg ? [heroImg.src] : [])], topic);
+  const pick = createPicker([...photosIn(page.sections), ...(heroImg ? [heroImg.src] : [])]);
   if (!hero) {
     return (
       <div className="pt-20">
@@ -182,7 +185,7 @@ export function HomeView({ page, settings }: Props) {
         </div>
         <span className="scroll-cue absolute bottom-10 right-8 hidden h-16 w-px overflow-hidden bg-white/25 sm:block" aria-hidden="true"><span className="block h-6 w-px bg-white" /></span>
       </section>
-      <HomeSections sections={body} settings={settings} pick={createPicker(photosIn(page.sections), "hardscaping patios walls")} />
+      <HomeSections sections={body} settings={settings} pick={createPicker([...photosIn(page.sections), ...(settings.heroPoster ? [settings.heroPoster.src] : [])])} />
       {(closing || form) && <Closing section={closing} form={form} formHeading={formHeading} settings={settings} />}
     </>
   );

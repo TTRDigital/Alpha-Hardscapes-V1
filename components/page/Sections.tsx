@@ -150,6 +150,8 @@ export type Layout = "cta" | "faq" | "ba" | "tiles" | "flash" | "stack" | "featu
 
 const WHY = /why|advantage|choose|benefit|invest/i;
 const STEPS = /process|step|how we work|how it works/i;
+/** The section's own title (not eyebrows): the only text a picked photo must match. */
+const mainHeading = (s: Section) => (s.atoms.find((a) => a._type === "hdg" && a.level <= 4) as HeadingAtom | undefined)?.text || "";
 const headingText = (s: Section) => s.atoms.filter((a): a is HeadingAtom => a._type === "hdg").map((a) => a.text).join(" ");
 
 export function layoutOf(s: Section, isLast: boolean): Layout {
@@ -210,9 +212,9 @@ function HeadRow({ atoms, settings, dark }: { atoms: Atom[]; settings: SiteSetti
 
 type Item = { kind: "one"; s: Section; layout: Layout } | { kind: "stories"; list: Section[] };
 
-export function Sections({ sections: input, settings, pick: givenPick, topic = "", endsPage = true }: { sections: Section[]; settings: SiteSettings; numbered?: boolean; toneStart?: number; pick?: Picker; topic?: string; endsPage?: boolean }) {
+export function Sections({ sections: input, settings, pick: givenPick, endsPage = true }: { sections: Section[]; settings: SiteSettings; numbered?: boolean; toneStart?: number; pick?: Picker; topic?: string; endsPage?: boolean }) {
   const sections = splitSections(input);
-  const pick = givenPick || createPicker(photosIn(sections), topic);
+  const pick = givenPick || createPicker(photosIn(sections));
   // Never two dark tile sections in a row
   const layouts = sections.reduce<Layout[]>((acc, s, i) => {
     const l = layoutOf(s, endsPage && i === sections.length - 1);
@@ -237,7 +239,7 @@ export function Sections({ sections: input, settings, pick: givenPick, topic = "
               <div className="container-x py-12 sm:py-16">
                 {item.list.map((s, i) => {
                   const own = s.atoms.find((a) => a._type === "img");
-                  const img = own && own._type === "img" ? own.image : pick(headingText(s) + " " + topic);
+                  const img = own && own._type === "img" ? own.image : pick(mainHeading(s));
                   const atoms = s.atoms.filter((a) => a !== own);
                   return <StoryCard key={s._key} id={s.anchor} atoms={atoms} img={img} i={i} sticky={pinned && fitsPinned(atoms)} context={headingText(s)} />;
                 })}
@@ -254,12 +256,12 @@ export function Sections({ sections: input, settings, pick: givenPick, topic = "
         if (layout === "cta") {
           const rts = s.atoms.filter((a) => a._type === "rt");
           const btns = s.atoms.filter((a): a is ButtonAtom => a._type === "btn");
-          const img = pick(headingText(s) + " " + topic);
+          const img = pick(mainHeading(s));
           return (
             <section key={s._key} id={s.anchor} className="scroll-mt-24 bg-paper">
               <div className="container-x py-12 sm:py-16">
                 <div className="relative isolate overflow-hidden rounded-[28px] bg-basalt px-7 py-16 text-white sm:px-14 sm:py-24">
-                  <Img image={img} fill loading="lazy" sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover opacity-50" />
+                  {img && <Img image={img} fill loading="lazy" sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover opacity-50" />}
                   <div className="absolute inset-0 -z-10 bg-gradient-to-r from-basalt via-basalt/85 to-basalt/30" aria-hidden="true" />
                   <div className="relative grid gap-10 lg:grid-cols-12 lg:items-end">
                     <div className="lg:col-span-7">
@@ -325,7 +327,7 @@ export function Sections({ sections: input, settings, pick: givenPick, topic = "
           return shell("bg-paper", (
             <div className="container-x py-24 sm:py-32">
               <HeadRow atoms={rest} settings={settings} />
-              <div className="mt-14"><BoxStack items={cards} photos={cards.map((b) => b.image || pick(`${b.title || ""} ${b.text || ""}`))} /></div>
+              <div className="mt-14"><BoxStack items={cards} photos={cards.map((b) => b.image || pick(b.title || ""))} /></div>
             </div>
           ));
         }
@@ -364,7 +366,7 @@ export function Sections({ sections: input, settings, pick: givenPick, topic = "
           return shell("bg-paper", (
             <div className="container-x py-24 sm:py-32">
               <HeadRow atoms={g.lead} settings={settings} />
-              <div className="reveal mt-14"><SubCards groups={g.groups} photos={g.groups.map((x) => pick(`${x.head.text} ${topic}`))} /></div>
+              <div className="reveal mt-14"><SubCards groups={g.groups} photos={g.groups.map((x) => pick(x.head.text))} /></div>
               {g.tail.length > 0 && <div className="mt-12 max-w-3xl"><Stack atoms={g.tail} settings={settings} /></div>}
             </div>
           ));

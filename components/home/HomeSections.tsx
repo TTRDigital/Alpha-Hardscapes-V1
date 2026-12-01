@@ -3,7 +3,7 @@ import { RichText } from "@/components/blocks/RichText";
 import { Img } from "@/components/ui/Img";
 import { ClampText } from "@/components/ui/ClampText";
 import { ScrollVar } from "@/components/motion/ScrollVar";
-import { Buttons, GoogleG, Heading, PhoneLink, Video, featureItems, isPhoneBox } from "@/components/page/atoms";
+import { Buttons, GoogleG, Heading, PhoneLink, SmartLink, Video, featureItems, hasLink, isPhoneBox } from "@/components/page/atoms";
 import { Sections, Stack, layoutOf, splitSections } from "@/components/page/Sections";
 import { PanelList } from "@/components/page/stories";
 import type { Picker } from "@/lib/photos";
@@ -18,6 +18,8 @@ import { BAFeature } from "./BAFeature";
  * the same one twice in a row. All of the live words, headings and links stay on the page.
  */
 
+/** The section's own title (not eyebrows), used to find a matching photo. */
+const mainHeading = (atoms: Atom[]) => (atoms.find((a) => a._type === "hdg" && a.level <= 4) as HeadingAtom | undefined)?.text || "";
 const hText = (atoms: Atom[]) => atoms.filter((a): a is HeadingAtom => a._type === "hdg").map((a) => a.text).join(" ");
 
 /** A heading whose words rise into place when it comes into view. */
@@ -55,17 +57,13 @@ function IntroReel({ s }: { s: Section }) {
       <div className="container-x grid items-center gap-14 py-24 sm:py-36 lg:grid-cols-12 lg:gap-20">
         <div className="lg:col-span-7">
           <Rule />
-          {heads.map((h) => <SplitHeading key={h._key} a={h} className="h-md max-w-xl text-ink" />)}
-          {rts.map((r) => {
-            const w = plainWords(r);
-            if (!w) return <RichText key={r._key} value={r._type === "rt" ? r.body : []} className="mt-8" />;
-            return (
-              <p key={r._key} className="hl relative mt-8 font-display text-[clamp(1.45rem,1.1rem+1.2vw,2.15rem)] leading-[1.38] text-ink" style={{ "--n": w.length } as React.CSSProperties}>
-                <ScrollVar name="--wp" from={0.18} to={0.62} />
-                {w.map((x, i) => <span key={i} style={{ "--w": i } as React.CSSProperties}>{x}{i < w.length - 1 ? " " : ""}</span>)}
-              </p>
-            );
-          })}
+          {/* The title is the statement; the paragraph stays short on screen (the rest opens with Read more) */}
+          {heads.map((h) => <SplitHeading key={h._key} a={h} className="h-xl max-w-2xl text-ink" />)}
+          {rts.length > 0 && (
+            <ClampText lines={3} className="mt-8 max-w-xl text-[16.5px] leading-[1.8] text-muted">
+              {rts.map((r) => r._type === "rt" && <RichText key={r._key} value={r.body} plain className="[&_a]:text-ink [&_a]:underline [&_p+p]:mt-3" />)}
+            </ClampText>
+          )}
           {btns.length > 0 && <div className="mt-10"><Buttons items={btns} context={hText(heads)} /></div>}
         </div>
         {video && video._type === "video" && (
@@ -88,38 +86,36 @@ const leadingHeads = (atoms: Atom[]) => { let k = 0; while (k < atoms.length && 
 const Heads = ({ heads, className, light }: { heads: HeadingAtom[]; className: string; light?: boolean }) => <>{heads.map((h) => (h.level >= 5 ? <Heading key={h._key} a={h} dark={light} className="mb-5" /> : <SplitHeading key={h._key} a={h} className={`${className} [&+h2]:mt-3 [&+h3]:mt-3`} />))}</>;
 
 /* ---------- 2. service index (feature boxes, or a list of bold-titled items) ---------- */
-function groupOf(s: Section, pick: Picker, settings: SiteSettings): ServiceGroup {
+function groupOf(s: Section, settings: SiteSettings): ServiceGroup {
   const { heads, after } = leadingHeads(s.atoms);
-  const own = s.atoms.filter((a) => a._type === "img").map((a) => (a._type === "img" ? a.image : null)).filter((x): x is ImgT => !!x);
-  let o = 0;
-  const photo = (t: string) => (o < own.length ? own[o++] : pick(t));
   const feat = after.find((a) => featureItems(a));
   const boxes = after.filter((a): a is BoxAtom => a._type === "box" && !isPhoneBox(a));
   const items = feat
-    ? (featureItems(feat) || []).map((it) => ({ key: it._key, title: it.title, img: photo(`${it.title} ${it.text}`), body: <RichText value={it.body} plain className="[&_p>strong:first-child]:sr-only" /> }))
-    : boxes.map((b) => ({ key: b._key, title: b.title || "", text: b.text, href: b.href, img: b.image || photo(`${b.title} ${b.text}`), body: b.body?.length ? <RichText value={b.body} plain /> : undefined }));
+    ? (featureItems(feat) || []).map((it) => ({ key: it._key, title: it.title, body: <RichText value={it.body} plain className="[&_p>strong:first-child]:sr-only" /> }))
+    : boxes.map((b) => ({ key: b._key, title: b.title || "", text: b.text, href: b.href, body: b.body?.length ? <RichText value={b.body} plain /> : undefined }));
   const k = feat ? after.indexOf(feat) : -1;
+  // The section's own photos are not shown here (the cards carry the words); everything else stays
   const pre = (k >= 0 ? after.slice(0, k) : after).filter((a) => a._type !== "box" || isPhoneBox(a)).filter((a) => a._type !== "img" && a._type !== "btn");
   const post = k >= 0 ? after.slice(k + 1).filter((a) => a._type !== "btn") : [];
   const btns = after.filter((a): a is ButtonAtom => a._type === "btn");
   return {
     key: s._key,
     heading: <Heads heads={heads} className="h-lg text-ink" />,
-    intro: pre.length ? <Extras atoms={pre} settings={settings} /> : undefined,
+    intro: pre.length ? <ClampText lines={4}><Extras atoms={pre} settings={settings} /></ClampText> : undefined,
     buttons: btns.length || post.length ? <>{post.length > 0 && <div className="mb-8"><Extras atoms={post} settings={settings} /></div>}{btns.length > 0 && <Buttons items={btns} context={hText(heads)} />}</> : undefined,
     items,
   };
 }
-function Services({ list, pick, settings, tone = "bg-white" }: { list: Section[]; pick: Picker; settings: SiteSettings; tone?: string }) {
+function Services({ list, settings, tone = "bg-paper" }: { list: Section[]; settings: SiteSettings; tone?: string }) {
   return (
     <section id={list[0].anchor} className={tone}>
-      <div className="container-x py-24 sm:py-36"><ServiceIndex groups={list.map((s) => groupOf(s, pick, settings))} /></div>
+      <div className="container-x py-24 sm:py-36"><ServiceIndex groups={list.map((s) => groupOf(s, settings))} /></div>
     </section>
   );
 }
 
 /* ---------- 3. process: a rail that moves sideways as the page scrolls ---------- */
-function ProcessRail({ s, pick, settings }: { s: Section; pick: Picker; settings: SiteSettings }) {
+function ProcessRail({ s, settings }: { s: Section; settings: SiteSettings }) {
   const { heads } = leadingHeads(s.atoms);
   const steps = s.atoms.filter((a): a is BoxAtom => a._type === "box" && !isPhoneBox(a));
   const rest = s.atoms.filter((a) => !heads.includes(a as HeadingAtom) && !steps.includes(a as BoxAtom) && a._type !== "img");
@@ -135,24 +131,18 @@ function ProcessRail({ s, pick, settings }: { s: Section; pick: Picker; settings
         </div>
         {rest.length > 0 && <div className="container-x mt-6 max-w-3xl text-muted"><Extras atoms={rest} settings={settings} /></div>}
         <ol className="proc-track no-scrollbar mt-10 pb-16 sm:mt-12">
-          {steps.map((b, i) => {
-            const img = b.image || pick(`${b.title} ${b.text}`);
-            return (
-              <li key={b._key} className="proc-card">
-                <article className="flex h-full flex-col overflow-hidden rounded-[24px] bg-white shadow-[var(--shadow-card)] ring-1 ring-line/70">
-                  <div className="proc-photo relative overflow-hidden bg-mist"><Img image={img} fill loading="lazy" sizes="(min-width: 1024px) 34vw, 82vw" className="object-cover" /></div>
-                  <div className="flex flex-1 flex-col p-6 sm:p-7">
-                    <div className="flex items-baseline gap-4">
-                      <span className="font-display text-[2.4rem] leading-none text-lime-ink" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                      {b.title && <h3 className="h-sm text-ink">{b.title}</h3>}
-                    </div>
-                    {b.text && <p className="mt-4 line-clamp-4 text-[14.5px] leading-[1.75] text-muted">{b.text}</p>}
-                    {!!b.body?.length && <div className="mt-4 line-clamp-5 text-[14.5px] leading-[1.75] text-muted"><RichText value={b.body} plain /></div>}
-                  </div>
-                </article>
-              </li>
-            );
-          })}
+          {steps.map((b, i) => (
+            <li key={b._key} className="proc-card">
+              <article className={`flex h-full min-h-[340px] flex-col rounded-[24px] p-7 shadow-[var(--shadow-card)] sm:p-9 ${i % 2 ? "bg-basalt text-white" : "bg-white text-ink ring-1 ring-line/70"}`}>
+                <span className={`font-display text-[clamp(4rem,3rem+3vw,6.5rem)] leading-[0.9] ${i % 2 ? "text-lime-light" : "text-lime-ink"}`} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <div className="mt-auto pt-10">
+                  {b.title && <h3 className="font-display text-[clamp(1.5rem,1.3rem+0.8vw,2rem)] leading-[1.15]">{b.title}</h3>}
+                  {b.text && <p className={`mt-4 line-clamp-4 text-[14.5px] leading-[1.75] ${i % 2 ? "text-white/70" : "text-muted"}`}>{b.text}</p>}
+                  {!!b.body?.length && <div className={`mt-4 line-clamp-5 text-[14.5px] leading-[1.75] ${i % 2 ? "text-white/70" : "text-muted"}`}><RichText value={b.body} plain /></div>}
+                </div>
+              </article>
+            </li>
+          ))}
         </ol>
       </div>
     </section>
@@ -164,7 +154,7 @@ function WhyDark({ s, pick, settings }: { s: Section; pick: Picker; settings: Si
   const { heads } = leadingHeads(s.atoms);
   const items = s.atoms.filter((a): a is BoxAtom => a._type === "box" && !isPhoneBox(a));
   const other = s.atoms.filter((a) => !heads.includes(a as HeadingAtom) && !items.includes(a as BoxAtom) && a._type !== "img");
-  const photo = (s.atoms.find((a) => a._type === "img") as { image?: ImgT } | undefined)?.image || items.find((b) => b.image)?.image || pick(`${hText(heads)} craftsmanship patio`);
+  const photo = (s.atoms.find((a) => a._type === "img") as { image?: ImgT } | undefined)?.image || items.find((b) => b.image)?.image || pick(mainHeading(heads));
   const strip = items.map((b) => (b.title || "").replace(/:$/, "")).filter(Boolean);
   return (
     <section id={s.anchor} className="relative overflow-hidden bg-basalt text-white">
@@ -185,10 +175,12 @@ function WhyDark({ s, pick, settings }: { s: Section; pick: Picker; settings: Si
             <Rule light />
             <Heads heads={heads} className="h-lg text-white" light />
             {other.length > 0 && <div className="mt-6"><Extras atoms={other} settings={settings} dark /></div>}
-            <div className="relative mt-10 hidden aspect-[4/5] overflow-hidden rounded-[24px] lg:block">
-              <ScrollVar name="--wy" />
-              <div className="parallax-img absolute inset-x-0 -top-[10%] h-[120%]"><Img image={photo} fill loading="lazy" sizes="(min-width: 1280px) 480px, 40vw" className="object-cover" /></div>
-            </div>
+            {photo && (
+              <div className="relative mt-10 hidden aspect-[4/5] overflow-hidden rounded-[24px] lg:block">
+                <ScrollVar name="--wy" />
+                <div className="parallax-img absolute inset-x-0 -top-[10%] h-[120%]"><Img image={photo} fill loading="lazy" sizes="(min-width: 1280px) 480px, 40vw" className="object-cover" /></div>
+              </div>
+            )}
           </div>
         </div>
         <ol className="lg:col-span-7">
@@ -291,15 +283,49 @@ function ReviewStrip({ s, rv, settings }: { s: Section; rv: ReviewsAtom; setting
   );
 }
 
+/** A list as small chips on a light background (towns, services). */
+function ChipList({ a }: { a: ListAtom }) {
+  const short = a.items.length > 5;
+  return (
+    <ul className={short ? "grid grid-cols-2 gap-2 sm:grid-cols-3" : "grid gap-2.5"}>
+      {a.items.map((it) => (
+        <li key={it._key} className="flex gap-3 rounded-[12px] bg-white px-4 py-3 text-[14px] leading-[1.55] text-ink ring-1 ring-line/70">
+          <span className="mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-lime text-ink" aria-hidden="true"><svg viewBox="0 0 16 16" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M3 8.5l3 3 7-7" /></svg></span>
+          <div className="[&_a]:underline [&_a]:underline-offset-4 [&_p]:inline [&_strong]:font-semibold">{it.href && !hasLink(it.body) ? <SmartLink href={it.href}><RichText plain value={it.body} /></SmartLink> : <RichText plain value={it.body} />}</div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /* ---------- 8. a full-width parallax photo band with a glass panel ---------- */
-function PhotoBand({ s, pick, topic }: { s: Section; pick: Picker; topic: string }) {
+function PhotoBand({ s, pick }: { s: Section; pick: Picker; topic?: string }) {
   const own = s.atoms.find((a) => a._type === "img");
-  const img = own && own._type === "img" ? own.image : pick(`${hText(s.atoms)} ${topic}`);
+  const img = own && own._type === "img" ? own.image : pick(mainHeading(s.atoms));
   const { heads, after } = leadingHeads(s.atoms.filter((a) => a !== own));
   const body = after.filter((a) => a._type === "rt" || a._type === "hdg");
   const lists = after.filter((a): a is ListAtom => a._type === "list");
   const btns = after.filter((a): a is ButtonAtom => a._type === "btn");
   const phone = after.find((a) => isPhoneBox(a)) as BoxAtom | undefined;
+  if (!img) {
+    // No photo that shows this subject: the words on their own, as a clean editorial band
+    return (
+      <section id={s.anchor} className="bg-mist/70">
+        <div className="container-x grid gap-10 py-24 sm:py-32 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5"><Rule /><Heads heads={heads} className="h-lg text-ink" /></div>
+          <div className="lg:col-span-7" data-reveal="">
+            {body.length > 0 && (
+              <ClampText lines={6} className="text-[16px] leading-[1.85] text-muted">
+                {body.map((a) => (a._type === "rt" ? <RichText key={a._key} value={a.body} plain className="[&_a]:text-ink [&_a]:underline [&_p+p]:mt-3 [&_strong]:text-ink" /> : a._type === "hdg" ? <Heading key={a._key} a={a} className="mt-5 mb-2 !font-sans !text-[16px] !font-semibold text-ink" /> : null))}
+              </ClampText>
+            )}
+            {lists.map((l) => <div key={l._key} className="mt-8"><ChipList a={l} /></div>)}
+            {(btns.length > 0 || phone) && <div className="mt-9 flex flex-wrap items-center gap-6">{btns.length > 0 && <Buttons items={btns} context={hText(heads)} />}{phone && <PhoneLink a={phone} />}</div>}
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
     <section id={s.anchor} className="relative isolate flex min-h-[640px] items-center overflow-hidden bg-basalt py-24 text-white sm:min-h-[88vh]">
       <ScrollVar name="--sp" />
@@ -325,16 +351,29 @@ function PhotoBand({ s, pick, topic }: { s: Section; pick: Picker; topic: string
 /* ---------- 9. a run of short text sections: a grid of photo tiles that rise in ---------- */
 const wordCount = (atoms: Atom[]) => (JSON.stringify(atoms).match(/"text":"([^"]*)"/g) || []).join(" ").split(/\s+/).length;
 const isShort = (s: Section) => !s.atoms.some((a) => a._type === "list") && wordCount(s.atoms.filter((a) => a._type !== "btn")) <= 34;
-function ShortTiles({ run, pick, topic, settings }: { run: Section[]; pick: Picker; topic: string; settings: SiteSettings }) {
+function ShortTiles({ run, pick, settings }: { run: Section[]; pick: Picker; topic?: string; settings: SiteSettings }) {
   const cols = run.length % 3 === 0 || run.length >= 5 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2";
   return (
     <div className="bg-paper">
       <div className={`container-x grid gap-4 py-16 sm:py-24 ${cols}`}>
         {run.map((s, i) => {
           const own = s.atoms.find((a) => a._type === "img");
-          const img = own && own._type === "img" ? own.image : pick(`${hText(s.atoms)} ${topic}`);
+          const img = own && own._type === "img" ? own.image : pick(mainHeading(s.atoms));
           const atoms = s.atoms.filter((a) => a !== own);
           const { heads, after } = leadingHeads(atoms);
+          if (!img) {
+            const tones = ["bg-basalt text-white", "bg-moss text-white", "bg-white text-ink ring-1 ring-line/80"];
+            const light = i % 3 === 2;
+            return (
+              <section key={s._key} id={s.anchor} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className={`relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-[24px] p-7 sm:min-h-[340px] sm:p-8 ${tones[i % 3]}`}>
+                <span className={`font-display text-[3.4rem] leading-none ${light ? "text-lime-ink" : "text-lime-light"}`} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <div className="mt-10">
+                  <Heads heads={heads} className={`font-display text-[clamp(1.5rem,1.3rem+0.8vw,2rem)] leading-[1.15] ${light ? "text-ink" : "text-white"}`} light={!light} />
+                  {after.length > 0 && <div className={`mt-3 text-[15px] leading-[1.7] ${light ? "text-muted" : "text-white/80"}`}><Extras atoms={after} settings={settings} dark={!light} /></div>}
+                </div>
+              </section>
+            );
+          }
           return (
             <section key={s._key} id={s.anchor} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className="group relative isolate flex min-h-[360px] flex-col justify-end overflow-hidden rounded-[24px] bg-basalt p-7 text-white sm:min-h-[400px] sm:p-8">
               <Img image={img} fill loading="lazy" sizes="(min-width: 1024px) 420px, (min-width: 640px) 50vw, 100vw" className="-z-20 object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]" />
@@ -371,9 +410,9 @@ export function MotionSections({ sections: input, settings, pick, topic = "" }: 
     else if (layout === "flash" || layout === "features") {
       const list = [s];
       while (i + 1 < sections.length && (layouts[i + 1] === "flash" || layouts[i + 1] === "features") && layouts[i + 1] === layout) list.push(sections[++i]);
-      if (boxTurn++ % 2 === 0) out.push(<Services key={s._key} list={list} pick={pick} settings={settings} />);
+      if (boxTurn++ % 2 === 0) out.push(<Services key={s._key} list={list} settings={settings} />);
       else out.push(std(list, s._key));
-    } else if (layout === "stack") out.push(<ProcessRail key={s._key} s={s} pick={pick} settings={settings} />);
+    } else if (layout === "stack") out.push(<ProcessRail key={s._key} s={s} settings={settings} />);
     else if (layout === "tiles") out.push(whyTurn++ % 2 === 0 ? <WhyDark key={s._key} s={s} pick={pick} settings={settings} /> : std([s], s._key));
     else if (layout === "carousel" && find("gallery") && (find("gallery")?.images.length || 0) >= 4) out.push(<ProjectRows key={s._key} s={s} g={find("gallery")!} settings={settings} />);
     else if (layout === "ba" && find("ba")) out.push(<BeforeAfterBlock key={s._key} s={s} ba={find("ba")!} settings={settings} />);

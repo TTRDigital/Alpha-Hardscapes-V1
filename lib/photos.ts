@@ -1,45 +1,60 @@
 import library from "@/content/legacy/photo-library.json";
+import checked from "@/content/legacy/photo-tags.json";
 import type { Img } from "@/lib/types";
 
 /**
- * Pairs a fitting real job photo with a card or text section that has none (so no section is text
- * alone). Picks by topic words in the text (patio, wall, steps, pool...), never repeats a photo on
- * the same page, and always returns the same photo for the same page content.
+ * Pairs a real job photo with a heading only when the heading names what the photo shows
+ * ("Pools" -> a pool, "Retaining Walls" -> a retaining wall). Labels were checked by eye, one
+ * photo at a time (content/legacy/photo-tags.json). Headings about anything else (consultation,
+ * planning, insurance, craftsmanship, repairs, seasonal work...) get no photo: the design shows
+ * the words on their own instead of a photo that does not match. Never repeats a photo on a page.
  */
 type LibPhoto = Img & { tags: string[] };
-const LIB = library as LibPhoto[];
+const TAGS = (checked as { photos: Record<string, string[]> }).photos;
+const LIB: LibPhoto[] = (library as Img[]).filter((p) => TAGS[p.src]).map((p) => ({ ...p, tags: TAGS[p.src] }));
 
-const RULES: [RegExp, string[]][] = [
-  [/\bpools?\b|\bspa\b/i, ["pool"]],
-  [/chimney/i, ["wall", "steps"]], // no chimney photos besides the page's own: brick and stone masonry instead
-  [/fire|fireplace|\bpit\b/i, ["fire"]],
-  [/kitchen/i, ["kitchen", "patio"]],
-  [/\bdecks?\b/i, ["deck", "patio"]],
-  [/\bsteps?\b|stair/i, ["steps"]],
-  [/retaining|\bwalls?\b|block|masonry|veneer|thinstone|brick|stone/i, ["wall", "steps"]],
-  [/walkway|\bpaths?\b|entrance|curb appeal|driveway/i, ["walkway"]],
-  [/patio|paver|hardscap|concrete|outdoor|backyard|entertain|design/i, ["patio"]],
-  [/landscap|plant|garden|lawn|mulch|seasonal|clean|leaf|snow|shrub|tree|soil|prun|weed/i, ["planting"]],
-  [/fence/i, ["fence"]],
+/** Heading words -> the photo label they ask for. The first match wins, most specific first. */
+const RULES: [RegExp, string][] = [
+  [/\bchimneys?\b/i, "chimney"],
+  [/\bpools?\b|\bspas?\b|coping/i, "pool"],
+  [/fire ?pits?|fireplaces?|fire features?/i, "fire"],
+  [/outdoor kitchens?/i, "kitchen"],
+  [/thin ?stone|veneer/i, "veneer"],
+  [/\bsteps?\b|stairs?|staircases?|stoops?|entryways?/i, "steps"],
+  [/retaining|\bwalls?\b|wall block|\bblocks?\b|blockwork/i, "wall"],
+  [/\bfences?\b|fencing/i, "fence"],
+  [/driveways?/i, "driveway"],
+  [/walkways?|\bpaths?\b|sidewalks?/i, "walkway"],
+  [/patios?|\bpavers?\b/i, "patio"],
+  [/stamped|concrete/i, "concrete"],
+  [/\bbricks?\b|brickwork/i, "brick"],
+  [/natural stone|flagstone|bluestone|stone masonry|\bstone\b/i, "stone"],
+  [/landscap|planting|plants?\b|gardens?|flower|shrubs?|lawns?/i, "planting"],
+  [/lighting/i, "lighting"],
 ];
-const tagsFor = (text: string) => RULES.find(([re]) => re.test(text))?.[1];
+/** Headings that are about a service or quality, not a thing you can photograph. */
+const ABSTRACT = /repair|maintenance|restor|clean ?-?up|snow|leaf|consult|planning|proposal|approval|walk-?through|follow|insur|licens|warrant|financ|estimate|quote|why|choose|trust|reputation|satisf|communicat|team|experience|craftsman|local|value|invest|efficien|durab|versatil|reliab|timely|process|how we|faq|question|contact|offer|off\b|discount/i;
+
+export const photoTagFor = (heading: string): string | null => {
+  if (!heading || ABSTRACT.test(heading)) return null;
+  return RULES.find(([re]) => re.test(heading))?.[1] ?? null;
+};
+
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-export type Picker = (text: string) => Img;
+/** Returns a matching job photo for a heading, or null when none truly matches. */
+export type Picker = (heading: string) => Img | null;
 
-export function createPicker(used: Iterable<string>, pageTopic = ""): Picker {
+export function createPicker(used: Iterable<string>): Picker {
   const taken = new Set(used);
-  return (text: string) => {
-    const wanted = tagsFor(text) || tagsFor(pageTopic) || ["patio"];
-    // Most specific topic first (a deck photo for decks), then any of the related topics
-    let pool = LIB.filter((p) => !taken.has(p.src) && p.tags.includes(wanted[0]));
-    if (!pool.length) pool = LIB.filter((p) => !taken.has(p.src) && p.tags.some((t) => wanted.includes(t)));
-    if (!pool.length) pool = LIB.filter((p) => !taken.has(p.src) && p.tags.includes("patio"));
-    if (!pool.length) pool = LIB.filter((p) => !taken.has(p.src));
-    if (!pool.length) pool = LIB;
-    // Prefer landscape photos for wide frames
+  return (heading: string) => {
+    const tag = photoTagFor(heading);
+    if (!tag) return null;
+    const pool = LIB.filter((p) => !taken.has(p.src) && p.tags.includes(tag));
+    if (!pool.length) return null;
     const wide = pool.filter((p) => (p.width || 1) >= (p.height || 1));
-    const choice = (wide.length >= 3 ? wide : pool)[hash(text + pageTopic) % (wide.length >= 3 ? wide : pool).length];
+    const from = wide.length ? wide : pool;
+    const choice = from[hash(heading) % from.length];
     taken.add(choice.src);
     const { tags: _tags, ...img } = choice;
     void _tags;

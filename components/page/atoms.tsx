@@ -203,7 +203,7 @@ export function Video({ url, className = "" }: { url: string; className?: string
   const poster = url.endsWith(".mp4") ? url.replace(/\.mp4$/, "-poster.webp") : undefined;
   const vertical = /vertical/.test(url);
   // Local project footage plays muted on screen like a short film, with pause and sound buttons.
-  return <ReelVideo src={url} poster={poster} className={`${vertical ? "aspect-[4/5]" : "aspect-video"} ${className}`} />;
+  return <ReelVideo src={url} poster={poster} end={/reel-vertical\.mp4$/.test(url) ? 17.4 : undefined} className={`${vertical ? "aspect-[4/5]" : "aspect-video"} ${className}`} />;
 }
 
 export function MapEmbed({ title, url }: { title?: string; url: string }) {
@@ -239,7 +239,7 @@ export function FormCard({ formKey, settings, heading, className = "" }: { formK
 
 /* ---------- image cards ("flash cards"), photo tiles and before-and-after ---------- */
 /** A box's own photo, or a fitting job photo picked for it. */
-const boxPhoto = (b: BoxAtom, pick?: Picker): ImgT | null => b.image || (pick ? pick(`${b.title || ""} ${b.text || ""}`) : null);
+const boxPhoto = (b: BoxAtom, pick?: Picker): ImgT | null => b.image || (pick ? pick(b.title || "") : null);
 
 /** Feature boxes as swipeable image cards: photo, number, title and a short text. */
 export function FlashCards({ items, pick }: { items: BoxAtom[]; pick?: Picker }) {
@@ -278,12 +278,14 @@ export function PhotoTiles({ items, pick }: { items: BoxAtom[]; pick?: Picker })
         // Fill the 3-column grid without gaps: 4 or 7 tiles -> first and last span two columns; 5 or 8 -> the last one does
         const big = n >= 4 && ((n % 3 === 1 && (i === 0 || i === n - 1)) || (n % 3 === 2 && i === n - 1));
         return (
-          <article key={b._key} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className={`relative isolate flex min-h-[380px] w-[84%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[18px] bg-basalt-soft p-7 sm:min-h-[340px] sm:w-auto ${big ? "lg:col-span-2" : ""}`}>
+          <article key={b._key} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className={`relative isolate flex w-[84%] shrink-0 snap-start flex-col overflow-hidden rounded-[18px] p-7 sm:w-auto ${img ? "min-h-[380px] justify-end bg-basalt-soft sm:min-h-[340px]" : "min-h-[260px] justify-between bg-white/[0.04] ring-1 ring-white/10"} ${big ? "lg:col-span-2" : ""}`}>
             {img && <Img image={img} fill loading="lazy" sizes={big ? "(min-width: 1024px) 800px, 100vw" : "(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"} className="-z-20 object-cover" />}
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-basalt via-basalt/75 to-basalt/10" aria-hidden="true" />
-            <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-lime-light">{String(i + 1).padStart(2, "0")}</span>
+            {img && <div className="absolute inset-0 -z-10 bg-gradient-to-t from-basalt via-basalt/75 to-basalt/10" aria-hidden="true" />}
+            <span className={img ? "font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-lime-light" : "font-display text-[3rem] leading-none text-lime-light"}>{String(i + 1).padStart(2, "0")}</span>
+            <div className={img ? "" : "mt-8"}>
             {b.title && <h3 className="h-sm mt-2 text-white">{b.title}</h3>}
             {b.text && <ClampText lines={3} dark className="mt-2 text-[14.5px] leading-[1.7] text-white/80"><p>{b.text}</p></ClampText>}
+            </div>
           </article>
         );
       })}
@@ -312,7 +314,7 @@ export function FeatureCards({ a, pick }: { a: ListAtom; pick?: Picker }) {
   return (
     <div className={`grid gap-5 ${cols}`}>
       {items.map((it, i) => {
-        const img = pick ? pick(`${it.title} ${it.text}`) : null;
+        const img = pick ? pick(it.title) : null;
         return (
           <article key={it._key} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className="card flex flex-col overflow-hidden">
             {img && <div className="relative aspect-[16/10] bg-mist"><Img image={img} fill loading="lazy" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover" /></div>}

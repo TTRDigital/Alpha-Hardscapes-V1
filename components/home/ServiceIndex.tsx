@@ -1,82 +1,75 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import type { Img as ImgT } from "@/lib/types";
-import { Img } from "@/components/ui/Img";
 
-export type ServiceItem = { key: string; title: string; text?: string; body?: React.ReactNode; href?: string; img: ImgT };
+export type ServiceItem = { key: string; title: string; text?: string; body?: React.ReactNode; href?: string };
 export type ServiceGroup = { key: string; heading: React.ReactNode; intro?: React.ReactNode; buttons?: React.ReactNode; items: ServiceItem[] };
 
 /**
- * Services as an index: large service names; the one in the middle of the screen (or under the
- * pointer) is highlighted, shows its short text, and its photo fills the pinned frame beside the
- * list. Every name and text is in the page; only the highlighting changes.
+ * Services as flash cards: the front shows the number and the service name; hovering (or a tap
+ * on a phone) turns the card over to its short description. Every word is in the page; the
+ * back of a card is only hidden from sight until it is turned.
  */
-export function ServiceIndex({ groups }: { groups: ServiceGroup[] }) {
-  const all = groups.flatMap((g) => g.items);
-  const [active, setActive] = useState<string>(all[0]?.key || "");
-  const rows = useRef<Map<string, HTMLElement>>(new Map());
-
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => { if (e.isIntersecting) setActive((e.target as HTMLElement).dataset.key || ""); }),
-      { rootMargin: "-46% 0px -46% 0px" },
-    );
-    rows.current.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-
-  let n = 0;
+function FlashCard({ it, n, tone }: { it: ServiceItem; n: number; tone: number }) {
+  const [open, setOpen] = useState(false);
+  const fronts = ["bg-white text-ink ring-1 ring-line/80", "bg-mist text-ink ring-1 ring-line/60", "bg-basalt text-white"];
+  const front = fronts[tone % fronts.length];
+  const dark = tone % fronts.length === 2;
   return (
-    <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-      <div className="hidden lg:col-span-5 lg:block">
-        <div className="sticky top-28">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-mist shadow-[0_30px_60px_-30px_rgb(28_31_26/0.55)]">
-            {all.map((it) => (
-              <div key={it.key} className={`absolute inset-0 transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] ${it.key === active ? "scale-100 opacity-100" : "scale-[1.06] opacity-0"}`} aria-hidden={it.key !== active}>
-                <Img image={it.img} fill loading="lazy" sizes="(min-width: 1280px) 500px, 40vw" className="object-cover" />
-              </div>
-            ))}
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-basalt/70 to-transparent p-7 pt-24">
-              <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.24em] text-white/80" aria-hidden="true">{all.find((x) => x.key === active)?.title}</p>
-            </div>
+    <li className="flip group/flip" data-open={open || undefined}>
+      <div className="flip-inner">
+        <div className={`flip-face flex min-h-[300px] flex-col justify-between rounded-[22px] p-7 shadow-[var(--shadow-card)] sm:min-h-[320px] ${front}`}>
+          <div className="flex items-start justify-between">
+            <span className={`font-display text-[3.2rem] leading-none ${dark ? "text-lime-light" : "text-lime-ink"}`} aria-hidden="true">{String(n).padStart(2, "0")}</span>
+            <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`${open ? "Hide" : "Show"} details: ${it.title}`} className={`flex h-10 w-10 items-center justify-center rounded-full ring-1 transition-transform duration-500 group-hover/flip:rotate-45 ${dark ? "ring-white/30" : "ring-ink/20"}`}>
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+          </div>
+          <h3 className="font-display text-[clamp(1.55rem,1.3rem+0.9vw,2.1rem)] leading-[1.12]">{it.title}</h3>
+        </div>
+        <div className="flip-face flip-back flex min-h-[300px] flex-col justify-between rounded-[22px] bg-lime p-7 text-ink shadow-[var(--shadow-card)] sm:min-h-[320px]">
+          <div>
+            <p className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-ink/70" aria-hidden="true">{String(n).padStart(2, "0")}</p>
+            {it.text && <p className="mt-4 text-[15.5px] leading-[1.75]">{it.text}</p>}
+            {it.body && <div className="mt-4 text-[14.5px] leading-[1.7] [&_a]:underline [&_li]:mt-1 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-5">{it.body}</div>}
+          </div>
+          <div className="mt-6 flex items-center justify-between">
+            {it.href ? (
+              <Link href={it.href} className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-ink text-white transition-transform hover:translate-x-1" aria-label={it.title}>
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </Link>
+            ) : <span />}
+            <button type="button" onClick={() => setOpen(false)} aria-label={`Hide details: ${it.title}`} className="flex h-10 w-10 items-center justify-center rounded-full ring-1 ring-ink/25 md:hidden">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
           </div>
         </div>
       </div>
-      <div className="lg:col-span-7">
-        {groups.map((g, gi) => (
-          <div key={g.key} className={gi ? "mt-24" : ""}>
-            <div data-reveal="">{g.heading}</div>
-            {g.intro && <div data-reveal="" style={{ "--d": 1 } as React.CSSProperties} className="mt-5 max-w-xl text-[15.5px] leading-[1.85] text-muted">{g.intro}</div>}
-            <ol className="mt-10 border-b border-line">
-              {g.items.map((it) => {
-                const on = it.key === active;
-                const idx = String(++n).padStart(2, "0");
-                const title = <span className={`font-display text-[clamp(1.6rem,1.2rem+1.6vw,2.6rem)] leading-[1.1] transition-colors duration-500 ${on ? "text-ink" : "text-[#8a8880]"}`}>{it.title}</span>;
-                return (
-                  <li key={it.key} data-key={it.key} ref={(el) => { if (el) rows.current.set(it.key, el); }} onMouseEnter={() => setActive(it.key)} onFocus={() => setActive(it.key)} className="border-t border-line">
-                    <div className="grid grid-cols-[3rem_1fr] gap-x-4 py-6 sm:grid-cols-[4rem_1fr]">
-                      <span className={`pt-2 font-sans text-[11px] font-semibold tracking-[0.2em] transition-colors ${on ? "text-lime-ink" : "text-subtle"}`} aria-hidden="true">{idx}</span>
-                      <div>
-                        <h3 className="m-0">{it.href ? <Link href={it.href} className="group inline-flex items-center gap-3">{title}<span className={`transition-transform duration-500 ${on ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"}`} aria-hidden="true">→</span></Link> : title}</h3>
-                        <div className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${on ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-                          <div className="overflow-hidden">
-                            <div className="relative mt-5 aspect-[16/10] overflow-hidden rounded-[18px] lg:hidden"><Img image={it.img} fill loading="lazy" sizes="90vw" className="object-cover" /></div>
-                            {it.text && <p className="mt-4 max-w-lg pb-1 text-[15px] leading-[1.8] text-muted">{it.text}</p>}
-                            {it.body && <div className="mt-4 max-w-lg pb-1 text-[15px] leading-[1.8] text-muted [&_a]:text-ink [&_a]:underline [&_li]:mt-1 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-5">{it.body}</div>}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-            {g.buttons && <div className="mt-9">{g.buttons}</div>}
+    </li>
+  );
+}
+
+export function ServiceIndex({ groups }: { groups: ServiceGroup[] }) {
+  let n = 0;
+  return (
+    <div className="grid gap-24">
+      {groups.map((g, gi) => (
+        <div key={g.key}>
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7" data-reveal="">{g.heading}</div>
+            {(g.intro || g.buttons) && (
+              <div className="lg:col-span-5" data-reveal="" style={{ "--d": 1 } as React.CSSProperties}>
+                {g.intro && <div className="text-[15px] leading-[1.8] text-muted">{g.intro}</div>}
+                {g.buttons && <div className={g.intro ? "mt-7" : ""}>{g.buttons}</div>}
+              </div>
+            )}
           </div>
-        ))}
-      </div>
+          <ol className={`mt-12 grid gap-4 sm:grid-cols-2 ${g.items.length % 3 === 0 || g.items.length > 4 ? "lg:grid-cols-3" : g.items.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+            {g.items.map((it, i) => <FlashCard key={it.key} it={it} n={++n} tone={(i + gi) % 3} />)}
+          </ol>
+        </div>
+      ))}
     </div>
   );
 }

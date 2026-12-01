@@ -48,7 +48,7 @@ function BodyText({ atoms, lines }: { atoms: Atom[]; lines: number }) {
   );
 }
 
-type CardProps = { atoms: Atom[]; img: ImgT; i: number; id?: string; sticky: boolean; context?: string };
+type CardProps = { atoms: Atom[]; img: ImgT | null; i: number; id?: string; sticky: boolean; context?: string };
 
 export function StoryCard({ atoms, img, i, id, sticky, context }: CardProps) {
   // Leading headings (eyebrow + title), then the body, the list(s) and the buttons
@@ -67,10 +67,17 @@ export function StoryCard({ atoms, img, i, id, sticky, context }: CardProps) {
       style={{ "--i": i } as React.CSSProperties}
       className={`scroll-mt-28 ${sticky ? "pin:sticky pin:[top:calc(96px+var(--i)*16px)] has-[[data-open=true]]:!static" : ""} mb-6 last:mb-0 md:mb-10`}
     >
-      <article className="relative isolate flex min-h-[560px] overflow-hidden rounded-[28px] bg-basalt text-white shadow-[0_30px_60px_-30px_rgb(28_31_26/0.6)] lg:min-h-[580px]">
-        <Img image={img} fill loading="lazy" sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-basalt/20 via-basalt/80 to-basalt lg:bg-gradient-to-r lg:from-basalt/90 lg:via-basalt/60 lg:to-basalt/5" aria-hidden="true" />
-        <div className="grid w-full content-end gap-8 p-6 pt-52 sm:p-10 sm:pt-64 lg:grid-cols-12 lg:items-end lg:gap-10 lg:p-14">
+      <article className={`relative isolate flex overflow-hidden rounded-[28px] bg-basalt text-white shadow-[0_30px_60px_-30px_rgb(28_31_26/0.6)] ${img ? "min-h-[560px] lg:min-h-[580px]" : ""}`}>
+        {img ? (
+          <>
+            <Img image={img} fill loading="lazy" sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-basalt/20 via-basalt/80 to-basalt lg:bg-gradient-to-r lg:from-basalt/90 lg:via-basalt/60 lg:to-basalt/5" aria-hidden="true" />
+          </>
+        ) : (
+          // No photo that shows this subject: a plain dark card with a soft lime glow
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(120%_80%_at_100%_0%,rgb(173_206_57/0.16),transparent_55%)]" aria-hidden="true" />
+        )}
+        <div className={`grid w-full gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:gap-10 lg:p-14 ${img ? "content-end pt-52 sm:pt-64 lg:items-end" : "content-start lg:items-start"}`}>
           <div className={panel ? "lg:col-span-6" : "lg:col-span-7"}>
             <span className="mb-7 block h-px w-12 bg-white/50" aria-hidden="true" />
             {heads.map((h) => <Heading key={h._key} a={h} dark className={h.level < 5 ? "!text-[clamp(1.75rem,1.4rem+1.3vw,2.6rem)] !leading-[1.12] text-white [&+h2]:mt-3 [&+h3]:mt-3" : "mb-5"} />)}
@@ -134,13 +141,13 @@ export function BoxStack({ items, photos }: { items: BoxAtom[]; photos: (ImgT | 
 }
 
 /** Sub-topics (an H3 with its text) as photo cards in a grid. */
-export function SubCards({ groups, photos }: { groups: { head: HeadingAtom; body: Atom[] }[]; photos: ImgT[] }) {
+export function SubCards({ groups, photos }: { groups: { head: HeadingAtom; body: Atom[] }[]; photos: (ImgT | null)[] }) {
   const cols = groups.length === 3 || groups.length >= 5 ? "md:grid-cols-2 lg:grid-cols-3" : "md:grid-cols-2";
   return (
     <div className={`grid gap-5 ${cols}`}>
       {groups.map((g, i) => (
         <article key={g.head._key} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className="card flex flex-col overflow-hidden">
-          <div className="relative aspect-[16/10] bg-mist"><Img image={photos[i]} fill loading="lazy" sizes="(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw" className="object-cover" /></div>
+          {photos[i] ? <div className="relative aspect-[16/10] bg-mist"><Img image={photos[i]!} fill loading="lazy" sizes="(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw" className="object-cover" /></div> : <span className="block px-6 pt-7 font-display text-[3rem] leading-none text-lime-ink sm:px-8" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>}
           <div className="flex flex-1 flex-col p-6 sm:p-8">
             <Heading a={g.head} className="h-sm text-ink" />
             <ClampText lines={4} className="mt-3 text-[15px] leading-[1.8] text-muted">

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
  * downloading when it comes near the screen), pauses when scrolled away, and has pause
  * and sound buttons. With "reduce motion" it waits for a tap on play.
  */
-export function ReelVideo({ src, poster, className = "", title = "Alpha Hardscapes crew at work" }: { src: string; poster?: string; className?: string; title?: string }) {
+export function ReelVideo({ src, poster, className = "", title = "Alpha Hardscapes crew at work", end }: { src: string; poster?: string; className?: string; title?: string; end?: number }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
@@ -29,6 +29,19 @@ export function ReelVideo({ src, poster, className = "", title = "Alpha Hardscap
     io.observe(v);
     return () => io.disconnect();
   }, [src, userPaused]);
+
+  // Loop the footage only (the clip ends on a logo card, which is not shown)
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || !end) return;
+    let id = 0;
+    const tick = () => { if (v.currentTime >= end) v.currentTime = 0; id = requestAnimationFrame(tick); };
+    const on = () => { cancelAnimationFrame(id); id = requestAnimationFrame(tick); };
+    const off = () => cancelAnimationFrame(id);
+    v.addEventListener("play", on);
+    v.addEventListener("pause", off);
+    return () => { off(); v.removeEventListener("play", on); v.removeEventListener("pause", off); };
+  }, [end]);
 
   const toggle = () => {
     const v = ref.current;

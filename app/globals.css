@@ -179,3 +179,11 @@ html.lenis, html.lenis body { height: auto; }
   .proc-photo { aspect-ratio: auto; height: 26vh; }
   .proc-bar { width: calc(var(--pp, 0) * 100%); }
 }
+
+/* Flash cards: the card turns over to its back on hover, keyboard focus or a tap */
+.flip { perspective: 1600px; }
+.flip-inner { display: grid; height: 100%; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.flip-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }
+.flip[data-open] .flip-inner { transform: rotateY(180deg); }
+@media (hover: hover) { .flip:hover .flip-inner, .flip:focus-within .flip-inner { transform: rotateY(180deg); } }
