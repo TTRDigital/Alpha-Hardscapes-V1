@@ -13,7 +13,7 @@ import { Buttons, Heading, PhoneLink, SmartLink, hasLink, isPhoneBox } from "./a
 const words = (atoms: unknown[]) => JSON.stringify(atoms).match(/"text":"([^"]*)"/g)?.join(" ").split(/\s+/).length || 0;
 
 /** A list's items as check rows in the glass panel. */
-function PanelList({ a }: { a: ListAtom }) {
+export function PanelList({ a }: { a: ListAtom }) {
   // Many short items (towns, service links): two columns of small chips
   const chips = a.items.length > 7 && words(a.items as never) / a.items.length <= 5;
   return (

@@ -7,6 +7,8 @@
  */
 /* Pinned, stacking cards only where the screen is wide and tall enough to show a whole card */
 @custom-variant pin (@media (min-width: 768px) and (min-height: 740px));
+/* The sideways process rail pins on desktop screens of ordinary height */
+@custom-variant rail (@media (min-width: 1024px) and (min-height: 600px));
 
 @theme {
   --color-white: #ffffff;
@@ -112,21 +114,67 @@
   & th { @apply font-semibold text-ink; }
 }
 
-/* Gentle fade-up as sections enter the screen. CSS only (no script); browsers without
-   scroll-driven animations simply show the content. Never used on the first screen. */
-@keyframes reveal-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-@utility reveal {
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: reveal-up linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 28%;
-    }
-  }
-}
-
 /* Horizontal carousels: hide the scrollbar, keep swipe and keyboard scrolling */
 @utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 
 details.faq summary::-webkit-details-marker { display: none; }
 details.faq[open] .faq-icon { transform: rotate(45deg); }
+
+
+/* ---------- Motion (see components/motion). Without script everything simply shows. ---------- */
+html.smooth { scroll-behavior: auto; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Fade-up reveal for blocks marked data-reveal (and the older .reveal class) */
+[data-reveal], .reveal { transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--d, 0) * 90ms); }
+.motion [data-reveal]:not([data-in]), .motion .reveal:not([data-in]) { opacity: 0; transform: translate3d(0, 34px, 0); }
+
+/* Headings whose words rise into place */
+.split .sw, .split-load .sw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.split .sw > span, .split-load .sw > span { display: inline-block; transition: transform 1.05s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--i, 0) * 55ms); }
+.motion .split:not([data-in]) .sw > span { transform: translate3d(0, 112%, 0); }
+@keyframes rise { from { transform: translate3d(0, 112%, 0); } }
+.split-load .sw > span { animation: rise 1.15s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(150ms + var(--i, 0) * 70ms); }
+@keyframes fade-up { from { opacity: 0; transform: translate3d(0, 18px, 0); } }
+.hero-fade { animation: fade-up 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.75s both; }
+
+/* Home hero: the video grows and the words lift away as the page scrolls */
+.hero-media { transform: scale(calc(1 + var(--hp, 0) * 0.14)); transform-origin: 50% 60%; will-change: transform; }
+.hero-copy { transform: translate3d(0, calc(var(--hp, 0) * -110px), 0); opacity: calc(1 - var(--hp, 0) * 1.7); }
+@keyframes cue { 0% { transform: translateY(-100%); } 100% { transform: translateY(300%); } }
+.scroll-cue > span { animation: cue 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+
+/* Statement whose words light up while scrolling */
+.hl span { opacity: clamp(0.16, calc(var(--wp, 1) * (var(--n) + 6) - var(--w)), 1); transition: opacity 0.25s linear; }
+
+/* Crew reel frame grows and straightens as it enters */
+.reel-frame > :not(span) { transform: scale(calc(0.82 + var(--rv, 1) * 0.18)) rotate(calc((1 - var(--rv, 1)) * -4deg)); transform-origin: 50% 80%; }
+
+/* Parallax photos */
+.parallax-img { transform: translate3d(0, calc((var(--wy, 0.5) - 0.5) * -16%), 0); }
+.band-img { transform: translate3d(0, calc((var(--sp, 0.5) - 0.5) * -20%), 0); }
+
+/* Moving strips (photos, reviews, reasons): pause on hover */
+.marquee { overflow: hidden; }
+.marquee-track { display: flex; width: max-content; animation: marquee var(--dur, 60s) linear infinite; }
+.marquee-track.reverse { animation-direction: reverse; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
+.drift-l { transform: translate3d(calc((var(--mx, 0.5) - 0.5) * -14vw), 0, 0); }
+.drift-r { transform: translate3d(calc((var(--mx, 0.5) - 0.5) * 14vw), 0, 0); }
+@media (prefers-reduced-motion: reduce) { .marquee { overflow-x: auto; } }
+
+/* Process rail: swipe on phones; on desktop the page scroll moves it sideways while it is pinned */
+.proc { --cw: 82vw; --gap: 16px; }
+.proc-track { display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: 20px; }
+.proc-card { flex: 0 0 var(--cw); scroll-snap-align: start; }
+.proc-photo { aspect-ratio: 16 / 10; }
+@media (min-width: 640px) { .proc { --cw: 46vw; } .proc-track { padding-inline: 40px; } }
+@media (min-width: 1024px) and (min-height: 600px) {
+  .proc { --cw: 30vw; --gap: 2vw; --pad: max(40px, calc((100vw - 1280px) / 2 + 40px)); --shift: calc(var(--n) * var(--cw) + (var(--n) - 1) * var(--gap) + 2 * var(--pad) - 100vw); height: calc(100vh + var(--shift)); }
+  .proc-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .proc-track { width: max-content; overflow: visible; scroll-snap-type: none; padding-inline: var(--pad); transform: translate3d(calc(var(--pp, 0) * var(--shift) * -1), 0, 0); will-change: transform; }
+  .proc-photo { aspect-ratio: auto; height: 26vh; }
+  .proc-bar { width: calc(var(--pp, 0) * 100%); }
+}

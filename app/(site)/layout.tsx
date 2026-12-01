@@ -2,6 +2,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { MobileBar } from "@/components/site/MobileBar";
 import { Tracking } from "@/components/site/Tracking";
+import { MotionRoot } from "@/components/motion/MotionRoot";
 import { QuoteProvider } from "@/components/forms/QuoteDialog";
 import { JsonLd } from "@/components/blocks/JsonLd";
 import { getSettings } from "@/lib/content";
@@ -25,6 +26,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <MobileBar phoneE164={settings.phoneE164} ctaLabel={settings.headerCta.label} formKey={settings.headerCta.formKey} />
       <JsonLd data={businessJsonLd(settings)} />
       <Tracking />
+      <MotionRoot />
     </QuoteProvider>
   );
 }

@@ -1,15 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Img as ImgT } from "@/lib/types";
 import { Img } from "./Img";
 
 /** Before-and-after slider: drag (or use the arrow keys) to compare the same spot before and after the work. */
-export function BeforeAfter({ before, after, caption, sizes = "(min-width: 1024px) 600px, 86vw" }: { before: ImgT; after: ImgT; caption?: string; sizes?: string }) {
+export function BeforeAfter({ before, after, caption, sizes = "(min-width: 1024px) 600px, 86vw", aspect = "aspect-[4/3]", sweep = false }: { before: ImgT; after: ImgT; caption?: string; sizes?: string; aspect?: string; sweep?: boolean }) {
   const [pos, setPos] = useState(50);
+  const box = useRef<HTMLDivElement>(null);
+  // Optional hint: the divider sweeps once across the photo when it first comes into view
+  useEffect(() => {
+    const el = box.current;
+    if (!sweep || !el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let id = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const step = (t: number) => {
+        const k = Math.min(1, (t - t0) / 2600);
+        setPos(50 - 32 * Math.sin(k * Math.PI * 2) * (1 - k * 0.15));
+        if (k < 1) id = requestAnimationFrame(step); else setPos(50);
+      };
+      id = requestAnimationFrame(step);
+    }, { threshold: 0.5 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(id); };
+  }, [sweep, before.src]);
   return (
     <figure>
-      <div className="media relative aspect-[4/3] select-none">
+      <div ref={box} className={`media relative select-none ${aspect}`}>
         <Img image={after} fill loading="lazy" sizes={sizes} className="object-cover" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
           <Img image={before} fill loading="lazy" sizes={sizes} className="object-cover" />

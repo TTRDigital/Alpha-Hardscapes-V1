@@ -52,6 +52,8 @@ The site chooses the layout by itself from the blocks in a section, so every pag
 - **The last section with only a heading, text and a button** → a dark photo band at the bottom of the page.
 - The opening text under the top photo is shown centred, as a short statement.
 
+**The home page** has its own moving design built from the same blocks, so editing works the same way: the crew reel with an opening statement that lights up as visitors scroll; the service boxes as a list of large names with the photo of the one in view; the process boxes on a rail that moves sideways while scrolling; the “Why” boxes on a dark band with a moving strip of their titles; the project photos in two drifting rows; one large before-and-after with thumbnails; a moving strip of Google reviews; and the service area over a full-width photo. Visitors who turn on “reduce motion” on their device see everything still.
+
 The first section's photo (the page's **Main photo**) fills the top of the page with the main heading over it. On the home page the top is the background video, and the first section holds the crew reel.
 
 ## How to change text

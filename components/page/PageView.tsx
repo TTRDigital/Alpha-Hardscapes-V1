@@ -7,6 +7,8 @@ import { formatDate, plainText, readingTime } from "@/lib/site";
 import { Buttons, CheckList, FormCard, Heading, HtmlEmbed, PhoneLink, isPhoneBox } from "./atoms";
 import { Sections, layoutOf, photosIn, splitSections } from "./Sections";
 import { createPicker, type Picker } from "@/lib/photos";
+import { HomeSections, SplitHeading } from "@/components/home/HomeSections";
+import { ScrollVar } from "@/components/motion/ScrollVar";
 
 type Props = { page: Page; settings: SiteSettings };
 
@@ -154,21 +156,25 @@ export function HomeView({ page, settings }: Props) {
   const jump: ButtonAtom | null = form && formHeading ? { _type: "btn", _key: "jump", label: formHeading.text, href: "#quote-form" } : null;
   return (
     <>
-      <section className="relative isolate flex h-[calc(100svh-5rem)] max-h-[900px] min-h-[560px] items-end overflow-hidden bg-basalt text-white mt-20">
-        {poster && <Img image={poster} fill preload fetchPriority="high" quality={65} sizes="100vw" className="-z-20 object-cover" />}
-        {settings.heroVideoUrl && <HeroVideo src={settings.heroVideoUrl} />}
+      <section className="relative isolate mt-20 flex h-[calc(100svh-5rem)] max-h-[900px] min-h-[560px] items-end overflow-hidden bg-basalt text-white">
+        <ScrollVar name="--hp" mode="leave" />
+        <div className="hero-media absolute inset-0 -z-10">
+          {poster && <Img image={poster} fill preload fetchPriority="high" quality={65} sizes="100vw" className="-z-20 object-cover" />}
+          {settings.heroVideoUrl && <HeroVideo src={settings.heroVideoUrl} />}
+        </div>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-basalt/85 via-basalt/30 to-transparent" aria-hidden="true" />
-        <div className="container-x pb-12 sm:pb-16">
-          <HeroHeadings heads={heads} dark display />
-          <span className="mt-8 block h-px w-16 bg-white/50" aria-hidden="true" />
-          <div className="mt-8 flex flex-wrap gap-3">
+        <div className="hero-copy container-x pb-12 sm:pb-16">
+          {heads.map((h) => (h.level === 1 ? <SplitHeading key={h._key} a={h} onLoad className="h-display max-w-4xl text-white" /> : <HeroHeadings key={h._key} heads={[h]} dark display />))}
+          <span className="hero-fade mt-8 block h-px w-16 bg-white/50" aria-hidden="true" />
+          <div className="hero-fade mt-8 flex flex-wrap gap-3">
             {jump && <Buttons items={[jump]} dark />}
             {buttons.length > 0 && <Buttons items={buttons} dark />}
             {phone && <PhoneLink a={phone} dark />}
           </div>
         </div>
+        <span className="scroll-cue absolute bottom-10 right-8 hidden h-16 w-px overflow-hidden bg-white/25 sm:block" aria-hidden="true"><span className="block h-6 w-px bg-white" /></span>
       </section>
-      <Sections sections={body} settings={settings} pick={createPicker(photosIn(page.sections), "hardscaping patios walls")} topic="hardscaping patio" />
+      <HomeSections sections={body} settings={settings} pick={createPicker(photosIn(page.sections), "hardscaping patios walls")} />
       {(closing || form) && <Closing section={closing} form={form} formHeading={formHeading} settings={settings} />}
     </>
   );
