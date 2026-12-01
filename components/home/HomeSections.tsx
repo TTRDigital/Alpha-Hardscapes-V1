@@ -7,7 +7,7 @@ import { ScrollVar } from "@/components/motion/ScrollVar";
 import { Buttons, GoogleG, Heading, PhoneLink, SmartLink, Video, featureItems, hasLink, isPhoneBox } from "@/components/page/atoms";
 import { Sections, Stack, layoutOf, splitSections } from "@/components/page/Sections";
 import { PanelList } from "@/components/page/stories";
-import { labelsOf, photoTagFor, type Picker } from "@/lib/photos";
+import { ALL_LABELS, isAbstract, labelsOf, photoTagFor, textMentions, type Picker } from "@/lib/photos";
 import { ServicePanels, type PanelGroup } from "./ServicePanels";
 import { ProcessSteps } from "./ProcessSteps";
 import { WhyChecklist } from "./WhyChecklist";
@@ -87,47 +87,58 @@ const leadingHeads = (atoms: Atom[]) => { let k = 0; while (k < atoms.length && 
 const Heads = ({ heads, className, light }: { heads: HeadingAtom[]; className: string; light?: boolean }) => <>{heads.map((h) => (h.level >= 5 ? <Heading key={h._key} a={h} dark={light} className="mb-5" /> : <SplitHeading key={h._key} a={h} className={`${className} [&+h2]:mt-3 [&+h3]:mt-3`} />))}</>;
 
 /* ---------- 2. services as expanding panels (feature boxes, or a list of bold-titled items) ---------- */
-function groupOf(s: Section, settings: SiteSettings, pick: Picker): PanelGroup {
+type Draft = { key: string; title: string; text?: string; href?: string; body?: React.ReactNode; img: ImgT | null; words: string };
+function draftOf(s: Section, settings: SiteSettings): { group: Omit<PanelGroup, "items">; items: Draft[] } {
   const { heads, after } = leadingHeads(s.atoms);
-  const own = s.atoms.filter((a) => a._type === "img").map((a) => (a._type === "img" ? a.image : null)).filter((x): x is ImgT => !!x);
   const feat = after.find((a) => featureItems(a));
   const boxes = after.filter((a): a is BoxAtom => a._type === "box" && !isPhoneBox(a));
-  // A panel's photo: its own; else one of the section's photos that shows what its name says;
-  // else a job photo that does (never a random one)
-  const free = [...own];
-  const photo = (title: string, ownImg?: ImgT | null) => {
-    if (ownImg) return ownImg;
-    const tag = photoTagFor(title);
-    const k = tag ? free.findIndex((im) => labelsOf(im.src).includes(tag)) : -1;
-    if (k >= 0) return free.splice(k, 1)[0];
-    return pick(title);
-  };
-  const items = feat
-    ? (featureItems(feat) || []).map((it) => ({ key: it._key, title: it.title, img: photo(it.title), body: <RichText value={it.body} plain className="[&_p>strong:first-child]:sr-only" /> }))
-    : boxes.map((b) => ({ key: b._key, title: b.title || "", text: b.text, href: b.href, img: photo(b.title || "", b.image), body: b.body?.length ? <RichText value={b.body} plain /> : undefined }));
+  const items: Draft[] = feat
+    ? (featureItems(feat) || []).map((it) => ({ key: it._key, title: it.title, img: null, words: it.text, body: <RichText value={it.body} plain className="[&_p>strong:first-child]:sr-only" /> }))
+    : boxes.map((b) => ({ key: b._key, title: b.title || "", text: b.text, href: b.href, img: b.image || null, words: b.text || "", body: b.body?.length ? <RichText value={b.body} plain /> : undefined }));
   const k = feat ? after.indexOf(feat) : -1;
   const pre = (k >= 0 ? after.slice(0, k) : after).filter((a) => a._type !== "box" || isPhoneBox(a)).filter((a) => a._type !== "img" && a._type !== "btn");
   const post = k >= 0 ? after.slice(k + 1).filter((a) => a._type !== "btn") : [];
   const btns = after.filter((a): a is ButtonAtom => a._type === "btn");
   return {
-    key: s._key,
-    heading: <Heads heads={heads} className="h-lg text-ink" />,
-    intro: pre.length || post.length ? <ClampText lines={3}><Extras atoms={[...pre, ...post]} settings={settings} /></ClampText> : undefined,
-    buttons: btns.length ? <Buttons items={btns} context={hText(heads)} /> : undefined,
+    group: {
+      key: s._key,
+      heading: <Heads heads={heads} className="h-lg text-ink" />,
+      intro: pre.length || post.length ? <ClampText lines={3}><Extras atoms={[...pre, ...post]} settings={settings} /></ClampText> : undefined,
+      buttons: btns.length ? <Buttons items={btns} context={hText(heads)} /> : undefined,
+    },
     items,
   };
 }
+/**
+ * A panel's photo: its own; else one of these sections' own photos that shows what the panel's
+ * name says; else one that shows what the panel's text names ("stone steps"); else a job photo
+ * that shows what the name says. Never a random photo.
+ */
 function Services({ list, settings, pick }: { list: Section[]; settings: SiteSettings; pick: Picker }) {
-  const groups = list.map((s) => groupOf(s, settings, pick));
-  // Section photos not shown on a panel are kept, as a row under the panels
-  const used = new Set(groups.flatMap((g) => g.items.map((i) => i.img?.src)));
-  const left = list.flatMap((s) => s.atoms.filter((a) => a._type === "img" && !used.has(a.image.src)).map((a) => (a._type === "img" ? a.image : null))).filter((x): x is ImgT => !!x);
+  const drafts = list.map((s) => draftOf(s, settings));
+  const all = drafts.flatMap((d) => d.items);
+  const free = list.flatMap((s) => s.atoms.flatMap((a) => (a._type === "img" ? [a.image] : [])));
+  const homeOf = new Map(list.flatMap((s) => s.atoms.flatMap((a) => (a._type === "img" ? [[a.image.src, s._key] as const] : []))));
+  const sectionOf = new Map(drafts.flatMap((d) => d.items.map((it) => [it.key, d.group.key] as const)));
+  const take = (test: (im: ImgT) => boolean) => { const k = free.findIndex(test); return k >= 0 ? free.splice(k, 1)[0] : null; };
+  for (const it of all) { const tag = photoTagFor(it.title); if (!it.img && tag) it.img = take((im) => labelsOf(im.src).includes(tag)); }
+  for (const it of all) if (!it.img) it.img = take((im) => labelsOf(im.src).some((l) => textMentions(it.words, l)));
+  for (const it of all) if (!it.img) it.img = pick(it.title);
+  // Last: a section's own photo goes on one of its panels whose name names no subject ("Built with Pride")
+  // and whose text names nothing the photo does not show
+  const names = (t: string) => ALL_LABELS.filter((l) => textMentions(t, l));
+  for (const it of all) {
+    if (it.img || photoTagFor(it.title) || !isAbstract(it.title)) continue;
+    it.img = take((im) => homeOf.get(im.src) === sectionOf.get(it.key) && names(it.words).every((l) => labelsOf(im.src).includes(l)));
+  }
+  const groups: PanelGroup[] = drafts.map((d) => ({ ...d.group, items: d.items.map((x) => ({ key: x.key, title: x.title, text: x.text, href: x.href, body: x.body, img: x.img })) }));
   return (
     <section id={list[0].anchor} className="bg-paper">
       <ServicePanels groups={groups} />
-      {left.length > 0 && (
-        <div className="container-x -mt-8 grid grid-cols-2 gap-3 pb-24 sm:pb-28 lg:grid-cols-4">
-          {left.map((im) => <figure key={im.src} className="relative aspect-[4/3] overflow-hidden rounded-[18px]"><Img image={im} fill loading="lazy" sizes="(min-width: 1024px) 300px, 50vw" className="object-cover" /></figure>)}
+      {/* A live photo that fits no panel still stays on the page, beside the last panels */}
+      {free.length > 0 && (
+        <div className={`container-x -mt-4 grid gap-3 pb-24 sm:pb-28 ${free.length > 1 ? "sm:grid-cols-2" : ""}`}>
+          {free.map((im) => <figure key={im.src} data-reveal="" className={`relative overflow-hidden rounded-[22px] ${free.length > 1 ? "aspect-[16/10]" : "aspect-[16/9] lg:aspect-[21/8]"}`}><Img image={im} fill loading="lazy" sizes="(min-width: 1280px) 1200px, 100vw" className="object-cover" /></figure>)}
         </div>
       )}
     </section>

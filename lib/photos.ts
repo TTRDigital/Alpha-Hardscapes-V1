@@ -35,11 +35,23 @@ const RULES: [RegExp, string][] = [
 /** Headings that are about a service or quality, not a thing you can photograph. */
 const ABSTRACT = /repair|maintenance|restor|clean ?-?up|snow|leaf|consult|planning|proposal|approval|walk-?through|follow|insur|licens|warrant|financ|estimate|quote|why|choose|trust|reputation|satisf|communicat|team|experience|craftsman|local|value|invest|efficien|durab|versatil|reliab|timely|process|how we|faq|question|contact|offer|off\b|discount/i;
 
+/** Headings about a quality or a step, not a service or a thing ("Driven by Trust", "Insured"). */
+export const isAbstract = (heading: string) => ABSTRACT.test((heading || "").replace(/alpha\s+hardscapes/gi, " ")) || /pride|passion|quality|care|commit/i.test(heading || "");
+
 export const photoTagFor = (raw: string): string | null => {
   // The company name is not a topic ("Get in Touch with Alpha Hardscapes" is about contact, not hardscapes)
   const heading = (raw || "").replace(/alpha\s+hardscapes/gi, " ");
   if (!heading.trim() || ABSTRACT.test(heading)) return null;
   return RULES.find(([re]) => re.test(heading))?.[1] ?? null;
+};
+
+/** Every subject a photo can be labelled with. */
+export const ALL_LABELS = [...new Set(RULES.map(([, t]) => t))];
+
+/** Whether some text mentions the thing a photo label stands for (e.g. "stone steps" for "steps"). */
+export const textMentions = (text: string, label: string): boolean => {
+  const t = (text || "").replace(/alpha\s+hardscapes/gi, " ");
+  return RULES.some(([re, tag]) => tag === label && re.test(t));
 };
 
 /** What a photo was checked to show (empty when it is not one of the labelled job photos). */
