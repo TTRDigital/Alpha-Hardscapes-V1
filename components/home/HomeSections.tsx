@@ -109,7 +109,7 @@ function groupOf(s: Section, settings: SiteSettings): ServiceGroup {
 function Services({ list, settings, tone = "bg-paper" }: { list: Section[]; settings: SiteSettings; tone?: string }) {
   return (
     <section id={list[0].anchor} className={tone}>
-      <div className="container-x py-24 sm:py-36"><ServiceIndex groups={list.map((s) => groupOf(s, settings))} /></div>
+      <div className="container-x py-20 sm:py-28"><ServiceIndex groups={list.map((s) => groupOf(s, settings))} /></div>
     </section>
   );
 }
@@ -123,19 +123,19 @@ function ProcessRail({ s, settings }: { s: Section; settings: SiteSettings }) {
     <section id={s.anchor} className="proc relative bg-paper" style={{ "--n": steps.length } as React.CSSProperties}>
       <ScrollVar name="--pp" mode="pin" />
       <div className="proc-sticky">
-        <div className="container-x flex flex-wrap items-end justify-between gap-6 pt-24 sm:pt-32 rail:pt-28">
+        <div className="proc-head container-x flex flex-wrap items-end justify-between gap-6 pt-20 sm:pt-28">
           <div className="max-w-2xl"><Rule /><Heads heads={heads} className="h-lg text-ink" /></div>
           <div className="hidden w-48 rail:block" aria-hidden="true">
             <div className="h-px w-full bg-line"><div className="proc-bar h-px bg-ink" /></div>
           </div>
         </div>
         {rest.length > 0 && <div className="container-x mt-6 max-w-3xl text-muted"><Extras atoms={rest} settings={settings} /></div>}
-        <ol className="proc-track no-scrollbar mt-10 pb-16 sm:mt-12">
+        <ol className="proc-track no-scrollbar mt-10 pb-16">
           {steps.map((b, i) => (
             <li key={b._key} className="proc-card">
-              <article className={`flex h-full min-h-[340px] flex-col rounded-[24px] p-7 shadow-[var(--shadow-card)] sm:p-9 ${i % 2 ? "bg-basalt text-white" : "bg-white text-ink ring-1 ring-line/70"}`}>
-                <span className={`font-display text-[clamp(4rem,3rem+3vw,6.5rem)] leading-[0.9] ${i % 2 ? "text-lime-light" : "text-lime-ink"}`} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                <div className="mt-auto pt-10">
+              <article className={`proc-art flex h-full min-h-[320px] flex-col rounded-[24px] p-7 shadow-[var(--shadow-card)] sm:p-9 ${i % 2 ? "bg-basalt text-white" : "bg-white text-ink ring-1 ring-line/70"}`}>
+                <span className={`proc-num font-display text-[clamp(4rem,3rem+3vw,6.5rem)] leading-[0.9] ${i % 2 ? "text-lime-light" : "text-lime-ink"}`} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <div className="mt-auto pt-8">
                   {b.title && <h3 className="font-display text-[clamp(1.5rem,1.3rem+0.8vw,2rem)] leading-[1.15]">{b.title}</h3>}
                   {b.text && <p className={`mt-4 line-clamp-4 text-[14.5px] leading-[1.75] ${i % 2 ? "text-white/70" : "text-muted"}`}>{b.text}</p>}
                   {!!b.body?.length && <div className={`mt-4 line-clamp-5 text-[14.5px] leading-[1.75] ${i % 2 ? "text-white/70" : "text-muted"}`}><RichText value={b.body} plain /></div>}

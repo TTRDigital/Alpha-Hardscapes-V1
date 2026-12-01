@@ -19,7 +19,7 @@ function FlashCard({ it, n, tone }: { it: ServiceItem; n: number; tone: number }
   return (
     <li className="flip group/flip" data-open={open || undefined}>
       <div className="flip-inner">
-        <div className={`flip-face flex min-h-[300px] flex-col justify-between rounded-[22px] p-7 shadow-[var(--shadow-card)] sm:min-h-[320px] ${front}`}>
+        <div className={`flip-face flex min-h-[230px] flex-col justify-between rounded-[22px] p-7 shadow-[var(--shadow-card)] sm:min-h-[250px] ${front}`}>
           <div className="flex items-start justify-between">
             <span className={`font-display text-[3.2rem] leading-none ${dark ? "text-lime-light" : "text-lime-ink"}`} aria-hidden="true">{String(n).padStart(2, "0")}</span>
             <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`${open ? "Hide" : "Show"} details: ${it.title}`} className={`flex h-10 w-10 items-center justify-center rounded-full ring-1 transition-transform duration-500 group-hover/flip:rotate-45 ${dark ? "ring-white/30" : "ring-ink/20"}`}>
@@ -53,19 +53,20 @@ function FlashCard({ it, n, tone }: { it: ServiceItem; n: number; tone: number }
 export function ServiceIndex({ groups }: { groups: ServiceGroup[] }) {
   let n = 0;
   return (
-    <div className="grid gap-24">
+    <div className="grid gap-20">
       {groups.map((g, gi) => (
         <div key={g.key}>
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7" data-reveal="">{g.heading}</div>
+          {/* Title and its short text side by side, both from the top: no empty block above the title */}
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-12">
+            <div className="lg:col-span-5" data-reveal="">{g.heading}</div>
             {(g.intro || g.buttons) && (
-              <div className="lg:col-span-5" data-reveal="" style={{ "--d": 1 } as React.CSSProperties}>
+              <div className="lg:col-span-6 lg:col-start-7 lg:pt-3" data-reveal="" style={{ "--d": 1 } as React.CSSProperties}>
                 {g.intro && <div className="text-[15px] leading-[1.8] text-muted">{g.intro}</div>}
                 {g.buttons && <div className={g.intro ? "mt-7" : ""}>{g.buttons}</div>}
               </div>
             )}
           </div>
-          <ol className={`mt-12 grid gap-4 sm:grid-cols-2 ${g.items.length % 3 === 0 || g.items.length > 4 ? "lg:grid-cols-3" : g.items.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+          <ol className={`mt-10 grid gap-4 sm:grid-cols-2 ${g.items.length % 3 === 0 || g.items.length > 4 ? "lg:grid-cols-3" : g.items.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
             {g.items.map((it, i) => <FlashCard key={it.key} it={it} n={++n} tone={(i + gi) % 3} />)}
           </ol>
         </div>

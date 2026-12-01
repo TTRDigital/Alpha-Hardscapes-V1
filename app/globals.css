@@ -8,7 +8,7 @@
 /* Pinned, stacking cards only where the screen is wide and tall enough to show a whole card */
 @custom-variant pin (@media (min-width: 768px) and (min-height: 740px));
 /* The sideways process rail pins on desktop screens of ordinary height */
-@custom-variant rail (@media (min-width: 1024px) and (min-height: 600px));
+@custom-variant rail (@media (min-width: 1024px) and (min-height: 620px));
 
 @theme {
   --color-white: #ffffff;
@@ -172,13 +172,20 @@ html.lenis, html.lenis body { height: auto; }
 .proc-card { flex: 0 0 var(--cw); scroll-snap-align: start; }
 .proc-photo { aspect-ratio: 16 / 10; }
 @media (min-width: 640px) { .proc { --cw: 46vw; } .proc-track { padding-inline: 40px; } }
-@media (min-width: 1024px) and (min-height: 600px) {
+@media (min-width: 1024px) and (min-height: 620px) {
   .proc { --cw: 30vw; --gap: 2vw; --pad: max(40px, calc((100vw - 1280px) / 2 + 40px)); --shift: calc(var(--n) * var(--cw) + (var(--n) - 1) * var(--gap) + 2 * var(--pad) - 100vw); height: calc(100vh + var(--shift)); }
-  .proc-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
-  .proc-track { width: max-content; overflow: visible; scroll-snap-type: none; padding-inline: var(--pad); transform: translate3d(calc(var(--pp, 0) * var(--shift) * -1), 0, 0); will-change: transform; }
+  /* The pinned screen is exactly one window tall: the title row on top, the cards fill what is left (never cut off) */
+  .proc-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; padding-top: 80px; }
+  .proc-head { padding-top: clamp(16px, 4vh, 48px); }
+  .proc-head h2 { font-size: clamp(1.9rem, 1.2rem + 2.6vh, 3.25rem); }
+  .proc-track { flex: 1 1 auto; min-height: 0; margin-top: clamp(16px, 3.5vh, 40px); padding-bottom: clamp(20px, 5vh, 56px); align-items: stretch; width: max-content; overflow: visible; scroll-snap-type: none; padding-inline: var(--pad); transform: translate3d(calc(var(--pp, 0) * var(--shift) * -1), 0, 0); will-change: transform; }
+  .proc-card { display: flex; }
+  .proc-art { min-height: 0; height: 100%; overflow: hidden; padding: clamp(20px, 3.2vh, 36px); }
+  .proc-num { font-size: clamp(2.6rem, 9vh, 6.5rem); }
   .proc-photo { aspect-ratio: auto; height: 26vh; }
   .proc-bar { width: calc(var(--pp, 0) * 100%); }
 }
+@media (min-width: 1024px) and (min-height: 620px) and (max-height: 780px) { .proc-art p, .proc-art div > div { -webkit-line-clamp: 3; } }
 
 /* Flash cards: the card turns over to its back on hover, keyboard focus or a tap */
 .flip { perspective: 1600px; }
