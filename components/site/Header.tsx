@@ -22,9 +22,8 @@ export function Header({ settings, navPhotos = {} }: Props) {
   if (pathname !== lastPath) { setLastPath(pathname); setOpen(false); }
 
   const [heroDark, setHeroDark] = useState(false);
-  const [pill, setPill] = useState(false);
   useEffect(() => {
-    const onScroll = () => { setScrolled(window.scrollY > 24); setPill(window.scrollY > window.innerHeight * 0.8); };
+    const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
@@ -88,7 +87,7 @@ export function Header({ settings, navPhotos = {} }: Props) {
 
           <div className="flex items-center gap-3">
             <a href={tel} className={`hidden whitespace-nowrap text-[13px] font-semibold tracking-[0.06em] 2xl:inline-flex ${over ? "text-white" : "text-ink hover:text-muted"}`}>{settings.phone}</a>
-            <QuoteButton formKey={settings.headerCta.formKey} className="btn-primary !h-10 whitespace-nowrap !px-5 !text-[10.5px] max-[380px]:hidden">{settings.headerCta.label}</QuoteButton>
+            <QuoteButton formKey={settings.headerCta.formKey} className="btn-primary !h-10 whitespace-nowrap !px-5 !text-[11px] max-[380px]:hidden">{settings.headerCta.label}</QuoteButton>
             <button type="button" onClick={() => setOpen((o) => !o)} className={`-mr-2 rounded-full p-2.5 xl:hidden ${over ? "text-white" : "text-ink"}`} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"}>
               <Icon name={open ? "close" : "menu"} className="h-6 w-6" />
             </button>
@@ -119,10 +118,6 @@ export function Header({ settings, navPhotos = {} }: Props) {
         </nav>
       </div>
 
-      {/* Floating quote button once the visitor has scrolled past the first screen (desktop; phones have the bottom bar) */}
-      <div className={`fixed bottom-6 right-6 z-30 hidden transition-all duration-500 md:block print:hidden ${pill && !open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"}`} aria-hidden={!pill || open} inert={!pill || open}>
-        <QuoteButton formKey={settings.headerCta.formKey} className="btn-primary !h-12 shadow-[0_18px_40px_-16px_rgb(20_40_30/0.6)]">{settings.headerCta.label}</QuoteButton>
-      </div>
     </>
   );
 }

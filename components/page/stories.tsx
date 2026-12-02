@@ -150,9 +150,14 @@ export function SubCards({ groups, photos }: { groups: { head: HeadingAtom; body
           {photos[i] ? <div className="relative aspect-[16/10] bg-mist"><Img image={photos[i]!} fill loading="lazy" sizes="(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw" className="object-cover" /></div> : <span className="block px-6 pt-7 font-display text-[3rem] leading-none text-lime-ink sm:px-8" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>}
           <div className="flex flex-1 flex-col p-6 sm:p-8">
             <Heading a={g.head} className="h-sm text-ink" />
-            <ClampText lines={4} className="mt-3 text-[15px] leading-[1.8] text-muted">
-              {g.body.map((a) => a._type === "rt" ? <RichText key={a._key} value={a.body} plain className="[&_a]:text-ink [&_a]:underline [&_p+p]:mt-3 [&_strong]:text-ink" /> : null)}
-            </ClampText>
+            {(() => {
+              const text = g.body.map((a) => a._type === "rt" ? <RichText key={a._key} value={a.body} plain className="[&_a]:text-ink [&_a]:underline [&_p+p]:mt-3 [&_strong]:text-ink" /> : null);
+              // With its own "Read More" link the card shows a few lines only (all words stay in the page); otherwise it opens in place
+              return g.body.some((a) => a._type === "btn")
+                ? <div className="mt-3 line-clamp-4 text-[15px] leading-[1.8] text-muted">{text}</div>
+                : <ClampText lines={4} className="mt-3 text-[15px] leading-[1.8] text-muted">{text}</ClampText>;
+            })()}
+            {g.body.some((a) => a._type === "btn") && <div className="mt-auto pt-5"><Buttons items={g.body.filter((a): a is ButtonAtom => a._type === "btn")} context={g.head.text} /></div>}
           </div>
         </article>
       ))}
@@ -170,13 +175,16 @@ export function subGroups(atoms: Atom[]): { lead: Atom[]; groups: { head: Headin
   const tail: Atom[] = [];
   for (let j = first; j < atoms.length; j++) {
     const a = atoms[j];
+    // A sub-topic's own text and its button ("Read More" after each one) stay in its card
+    const next = atoms.slice(j + 1).find((x) => x._type !== "btn");
+    const ownButton = a._type === "btn" && groups.length && !tail.length && (!next || isSub(next, atoms.indexOf(next)));
     if (isSub(a, j)) groups.push({ head: a as HeadingAtom, body: [] });
-    else if (a._type === "rt" && !tail.length && groups.length) groups[groups.length - 1].body.push(a);
+    else if ((a._type === "rt" || ownButton) && !tail.length && groups.length) groups[groups.length - 1].body.push(a);
     else if (a._type === "hdg" || a._type === "list") return null; // mixed content: keep the normal layout
     else tail.push(a);
   }
   // Closing paragraphs after the last sub-topic stay with the section, not inside the last card
   const last = groups[groups.length - 1];
-  if (last && last.body.length > 1) tail.unshift(...last.body.splice(1));
+  if (last) { const extra = last.body.filter((x, k) => x._type === "rt" && k > 0 && last.body.slice(0, k).some((y) => y._type === "rt")); if (extra.length && groups.length > 1 && groups.slice(0, -1).every((g) => g.body.filter((x) => x._type === "rt").length === 1)) { last.body = last.body.filter((x) => !extra.includes(x)); tail.unshift(...extra); } }
   return groups.length >= 2 ? { lead, groups, tail } : null;
 }

@@ -133,7 +133,7 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Headings whose words rise into place */
 .split .sw, .split-load .sw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.1em; margin-bottom: -0.1em; }
-.split .sw > span, .split-load .sw > span { display: inline-block; transition: transform 1.05s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--i, 0) * 55ms); }
+.split .sw > span, .split-load .sw > span { display: inline-block; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--i, 0) * 40ms); }
 .motion .split:not([data-in]) .sw > span { transform: translate3d(0, 112%, 0); }
 @keyframes rise { from { transform: translate3d(0, 112%, 0); } }
 .split-load .sw > span { animation: rise 1.15s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(150ms + var(--i, 0) * 70ms); }
@@ -196,8 +196,10 @@ html.lenis, html.lenis body { height: auto; }
 
 /* Service flash cards that pile up on scroll (sticky, each a little lower than the one before).
    Card height leaves room for the whole pile under the header, so no card is ever cut off. */
-.stack { display: grid; gap: 22px; --step: 14px; --top: 88px; }
-.stack-card { height: clamp(380px, calc(100svh - var(--top) - (var(--n) - 1) * var(--step) - 28px), 520px); }
+/* Phones: the card ends above the fixed Call / Book bar (about 80px), so its text is never covered */
+.stack { display: grid; gap: 22px; --step: 12px; --top: 84px; }
+.stack-card { height: clamp(360px, calc(100svh - var(--top) - (var(--n) - 1) * var(--step) - 104px), 500px); }
+@media (min-width: 768px) { .stack-card { height: clamp(360px, calc(100svh - var(--top) - (var(--n) - 1) * var(--step) - 28px), 520px); } }
 @media (min-width: 1024px) { .stack { gap: 36px; --step: 18px; --top: 100px; } .stack-card { height: clamp(320px, calc(100svh - var(--top) - (var(--n) - 1) * var(--step) - 28px), 480px); } }
 @media (min-height: 560px) { .stack-item { position: sticky; top: calc(var(--top) + var(--i) * var(--step)); } }
 @media (max-height: 559px) { .stack-card { height: auto; min-height: 320px; } }

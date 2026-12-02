@@ -72,7 +72,7 @@ export const isPhoneBox = (a: Atom): boolean => a._type === "box" && !!a.href?.s
 
 export function PhoneLink({ a, dark }: { a: BoxAtom; dark?: boolean }) {
   return (
-    <a href={a.href} className={`inline-flex items-center gap-2.5 text-[13px] font-semibold tracking-[0.08em] ${dark ? "text-white" : "text-ink"} hover:underline`}>
+    <a href={a.href} className={`inline-flex min-h-[40px] items-center gap-2.5 text-[13px] font-semibold tracking-[0.08em] ${dark ? "text-white" : "text-ink"} hover:underline`}>
       <Icon name="phone" className="h-4 w-4" />
       {a.title}
     </a>
@@ -256,7 +256,7 @@ export function FlashCards({ items, pick }: { items: BoxAtom[]; pick?: Picker })
               </div>
             )}
             <div className="flex flex-1 flex-col p-6 sm:p-7">
-              <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-lime-ink">{String(i + 1).padStart(2, "0")}</span>
+              <span className="font-sans text-[11.5px] font-semibold uppercase tracking-[0.2em] text-lime-ink">{String(i + 1).padStart(2, "0")}</span>
               {b.title && <h3 className="h-sm mt-3 text-ink">{b.title}</h3>}
               {b.text && <ClampText lines={4} className="mt-3 text-[15px] leading-[1.8] text-muted"><p>{b.text}</p></ClampText>}
               {!!b.body?.length && <RichText value={b.body} plain className="mt-3 text-[14.5px] leading-[1.75] text-muted [&_li]:relative [&_li]:pl-4 [&_li]:before:absolute [&_li]:before:left-0 [&_li]:before:top-[0.8em] [&_li]:before:h-px [&_li]:before:w-2.5 [&_li]:before:bg-lime-ink [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:mt-2 [&_ul]:grid [&_ul]:gap-1" />}
@@ -279,10 +279,10 @@ export function PhotoTiles({ items, pick }: { items: BoxAtom[]; pick?: Picker })
         // Fill the 3-column grid without gaps: 4 or 7 tiles -> first and last span two columns; 5 or 8 -> the last one does
         const big = n >= 4 && ((n % 3 === 1 && (i === 0 || i === n - 1)) || (n % 3 === 2 && i === n - 1));
         return (
-          <article key={b._key} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className={`relative isolate flex w-[84%] shrink-0 snap-start flex-col overflow-hidden rounded-[18px] p-7 sm:w-auto ${img ? "min-h-[380px] justify-end bg-basalt-soft sm:min-h-[340px]" : "min-h-[260px] justify-between bg-white/[0.04] ring-1 ring-white/10"} ${big ? "lg:col-span-2" : ""}`}>
+          <article key={b._key} className={`relative isolate flex w-[84%] shrink-0 snap-start flex-col overflow-hidden rounded-[18px] p-7 sm:w-auto ${img ? "min-h-[380px] justify-end bg-basalt-soft sm:min-h-[340px]" : "min-h-[260px] justify-between bg-white/[0.04] ring-1 ring-white/10"} ${big ? "lg:col-span-2" : ""}`}>
             {img && <Img image={img} fill loading="lazy" sizes={big ? "(min-width: 1024px) 800px, 100vw" : "(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"} className="-z-20 object-cover" />}
             {img && <div className="absolute inset-0 -z-10 bg-gradient-to-t from-basalt via-basalt/75 to-basalt/10" aria-hidden="true" />}
-            <span className={img ? "font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-lime-light" : "font-display text-[3rem] leading-none text-lime-light"}>{String(i + 1).padStart(2, "0")}</span>
+            <span className={img ? "font-sans text-[11.5px] font-semibold uppercase tracking-[0.2em] text-lime-light" : "font-display text-[3rem] leading-none text-lime-light"}>{String(i + 1).padStart(2, "0")}</span>
             <div className={img ? "" : "mt-8"}>
             {b.title && <h3 className="h-sm mt-2 text-white">{b.title}</h3>}
             {b.text && <ClampText lines={3} dark className="mt-2 text-[14.5px] leading-[1.7] text-white/80"><p>{b.text}</p></ClampText>}
@@ -320,7 +320,7 @@ export function FeatureCards({ a, pick }: { a: ListAtom; pick?: Picker }) {
           <article key={it._key} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className="card flex flex-col overflow-hidden">
             {img && <div className="relative aspect-[16/10] bg-mist"><Img image={img} fill loading="lazy" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover" /></div>}
             <div className="p-6 sm:p-7">
-              <span className="font-sans text-[10.5px] font-semibold uppercase tracking-[0.24em] text-lime-ink">{String(i + 1).padStart(2, "0")}</span>
+              <span className="font-sans text-[11.5px] font-semibold uppercase tracking-[0.2em] text-lime-ink">{String(i + 1).padStart(2, "0")}</span>
               <h3 className="h-sm mt-2 text-ink">{it.title}</h3>
               {/* The item exactly as written (its links stay); the bold title is shown above instead */}
               <ClampText lines={5} className="mt-3 text-[15px] leading-[1.8] text-muted [&_a]:text-ink [&_a]:underline [&_p>strong:first-child]:sr-only"><RichText value={it.body} plain /></ClampText>

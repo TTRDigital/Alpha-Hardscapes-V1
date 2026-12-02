@@ -282,7 +282,7 @@ function PhotoBand({ s, pick, alt = false }: { s: Section; pick: Picker; topic?:
                 {body.map((a) => (a._type === "rt" ? <RichText key={a._key} value={a.body} plain className="[&_a]:text-ink [&_a]:underline [&_p+p]:mt-3 [&_strong]:text-ink" /> : a._type === "hdg" ? <Heading key={a._key} a={a} className="mt-5 mb-2 !font-sans !text-[16px] !font-semibold text-ink" /> : null))}
               </ClampText>
             )}
-            {lists.map((l) => <div key={l._key} className="mt-8"><ChipList a={l} /></div>)}
+            {lists.length > 0 && <div className="mt-8"><ChipList a={{ ...lists[0], items: lists.flatMap((l) => l.items) }} /></div>}
             {(btns.length > 0 || phone) && <div className="mt-9 flex flex-wrap items-center gap-6">{btns.length > 0 && <Buttons items={btns} context={hText(heads)} />}{phone && <PhoneLink a={phone} />}</div>}
           </div>
         </div>

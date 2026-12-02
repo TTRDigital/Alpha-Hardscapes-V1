@@ -234,7 +234,7 @@ export function PostCard({ post, level = 2 }: { post: PostLite & { minutes?: num
       <div className="flex flex-1 flex-col p-7">
         <H className="h-sm text-ink"><Link href={post.path} className="hover:underline">{post.title}</Link></H>
         {post.excerpt && <p className="mt-3 line-clamp-3 text-[15px] leading-[1.8] text-muted">{post.excerpt}</p>}
-        <p className="mt-auto pt-6 font-sans text-[10.5px] font-semibold uppercase tracking-[0.2em] text-subtle">
+        <p className="mt-auto pt-6 font-sans text-[11.5px] font-semibold uppercase tracking-[0.16em] text-subtle">
           {post.author}{post.date ? ` · ${formatDate(post.date)}` : ""}{post.minutes ? ` · ${post.minutes} min read` : ""}
         </p>
       </div>
@@ -269,7 +269,7 @@ export function PostView({ page, settings, related }: Props & { related: PostLit
           <p className="mt-7 text-[15px] text-muted">
             {page.author && <>By {page.authorSlug ? <Link href={`/author/${page.authorSlug}/`} className="font-semibold text-ink hover:underline">{page.author}</Link> : page.author}{author?.role ? `, ${author.role}` : ""}</>}
           </p>
-          <p className="mt-2 font-sans text-[10.5px] font-semibold uppercase tracking-[0.2em] text-subtle">
+          <p className="mt-2 font-sans text-[11.5px] font-semibold uppercase tracking-[0.16em] text-subtle">
             {page.date && <time dateTime={page.date}>{formatDate(page.date)}</time>} · {minutes} min read
           </p>
         </div>

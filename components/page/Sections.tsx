@@ -355,8 +355,8 @@ export function Sections({ sections: input, settings, pick: givenPick, endsPage 
           const g = subGroups(s.atoms)!;
           return shell("bg-paper", (
             <div className="container-x py-24 sm:py-32">
-              <HeadRow atoms={g.lead} settings={settings} />
-              <div className="reveal mt-14"><SubCards groups={g.groups} photos={g.groups.map((x) => pick(x.head.text))} /></div>
+              {g.lead.some((a) => a._type !== "hdg") ? <HeadRow atoms={g.lead} settings={settings} /> : <div className="max-w-3xl"><TextRun atoms={g.lead} /></div>}
+              <div className="reveal mt-12"><SubCards groups={g.groups} photos={g.groups.map((x) => pick(x.head.text))} /></div>
               {g.tail.length > 0 && <div className="mt-12 max-w-3xl"><Stack atoms={g.tail} settings={settings} /></div>}
             </div>
           ));
