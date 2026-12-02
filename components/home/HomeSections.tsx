@@ -8,7 +8,7 @@ import { Buttons, GoogleG, Heading, PhoneLink, SmartLink, Video, featureItems, h
 import { Sections, Stack, layoutOf, splitSections } from "@/components/page/Sections";
 import { PanelList } from "@/components/page/stories";
 import { ALL_LABELS, isAbstract, labelsOf, photoTagFor, textMentions, type Picker } from "@/lib/photos";
-import { ServicePanels, type PanelGroup } from "./ServicePanels";
+import { ServiceStack, type StackGroup as PanelGroup } from "./ServiceStack";
 import { ProcessSteps } from "./ProcessSteps";
 import { WhyChecklist } from "./WhyChecklist";
 import { PhotoViewer } from "./PhotoViewer";
@@ -134,7 +134,7 @@ function Services({ list, settings, pick }: { list: Section[]; settings: SiteSet
   const groups: PanelGroup[] = drafts.map((d) => ({ ...d.group, items: d.items.map((x) => ({ key: x.key, title: x.title, text: x.text, href: x.href, body: x.body, img: x.img })) }));
   return (
     <section id={list[0].anchor} className="bg-paper">
-      <ServicePanels groups={groups} />
+      <ServiceStack groups={groups} />
       {/* A live photo that fits no panel still stays on the page, beside the last panels */}
       {free.length > 0 && (
         <div className={`container-x -mt-4 grid gap-3 pb-24 sm:pb-28 ${free.length > 1 ? "sm:grid-cols-2" : ""}`}>

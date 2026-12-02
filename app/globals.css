@@ -193,3 +193,11 @@ html.lenis, html.lenis body { height: auto; }
 .accent { font-family: var(--font-accent), Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; font-size: 1.1em; line-height: 0.9; }
 .sw:has(> .accent) { padding-right: 0.08em; margin-right: -0.08em; }
 @keyframes grow { from { width: 0; } to { width: 100%; } }
+
+/* Service flash cards that pile up on scroll (sticky, each a little lower than the one before).
+   Card height leaves room for the whole pile under the header, so no card is ever cut off. */
+.stack { display: grid; gap: 22px; --step: 14px; --top: 88px; }
+.stack-card { height: clamp(380px, calc(100svh - var(--top) - (var(--n) - 1) * var(--step) - 28px), 520px); }
+@media (min-width: 1024px) { .stack { gap: 36px; --step: 18px; --top: 100px; } .stack-card { height: clamp(320px, calc(100svh - var(--top) - (var(--n) - 1) * var(--step) - 28px), 480px); } }
+@media (min-height: 560px) { .stack-item { position: sticky; top: calc(var(--top) + var(--i) * var(--step)); } }
+@media (max-height: 559px) { .stack-card { height: auto; min-height: 320px; } }
