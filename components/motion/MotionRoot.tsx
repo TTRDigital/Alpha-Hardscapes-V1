@@ -33,7 +33,7 @@ export function MotionRoot() {
   }, []);
 
   useEffect(() => {
-    const els = [...document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-in]), .reveal:not([data-in]), [data-split]:not([data-in])")];
+    const els = [...document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-in]), .reveal:not([data-in]), [data-split]:not([data-in]), [data-unveil]:not([data-in])")];
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window);
     // Whatever is already on screen stays as it is; only what comes into view later animates in.
     // Measure everything first, then write (one layout, not one per element).
@@ -47,7 +47,18 @@ export function MotionRoot() {
       { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
     );
     later.forEach((e) => io.observe(e));
-    return () => io.disconnect();
+    // Backup for fast scrolling: anything that has reached the screen is shown
+    let queued = false;
+    const sweep = () => {
+      queued = false;
+      const lim = window.innerHeight * 0.95;
+      const pending = later.filter((e) => !e.hasAttribute("data-in"));
+      const tops = pending.map((e) => e.getBoundingClientRect().top);
+      pending.forEach((e, i) => { if (tops[i] < lim) { e.setAttribute("data-in", ""); io.unobserve(e); } });
+    };
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(sweep); } };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); };
   }, [path]);
 
   return null;

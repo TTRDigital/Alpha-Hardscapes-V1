@@ -274,7 +274,7 @@ export function Sections({ sections: input, settings, pick: givenPick, endsPage 
         if (layout === "faq") {
           const photo = s.atoms.find((a) => a._type === "img");
           const side = s.atoms.filter((a) => a._type !== "faq" && a !== photo);
-          return shell("bg-paper", (
+          return shell("theme-light bg-paper", (
             <div className="container-x py-24 sm:py-32">
               <div className="mx-auto max-w-3xl text-center [&_.max-w-\[46rem\]]:mx-auto [&_p]:mx-auto">
                 <Stack atoms={side} settings={settings} />
@@ -400,7 +400,7 @@ export function Sections({ sections: input, settings, pick: givenPick, endsPage 
 
 function PhotoFrame({ img }: { img: ImgT }) {
   return (
-    <figure className="media relative aspect-[4/3] lg:aspect-[4/5]">
+    <figure data-unveil="" className="media relative aspect-[4/3] lg:aspect-[4/5]">
       <Img image={img} fill loading="lazy" sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
     </figure>
   );

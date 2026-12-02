@@ -167,23 +167,29 @@ export function HomeView({ page, settings }: Props) {
   const jump: ButtonAtom | null = form && formHeading ? { _type: "btn", _key: "jump", label: formHeading.text, href: "#quote-form" } : null;
   return (
     <>
-      <section data-hero="dark" className="relative isolate flex h-[100svh] max-h-[1000px] min-h-[600px] items-center justify-center overflow-hidden bg-basalt text-white">
-        <ScrollVar name="--hp" mode="leave" />
-        <div className="hero-media absolute inset-0 -z-10">
-          {poster && <Img image={poster} fill preload fetchPriority="high" quality={65} sizes="100vw" className="-z-20 object-cover" />}
-          {settings.heroVideoUrl && <HeroVideo src={settings.heroVideoUrl} />}
-        </div>
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,rgb(10_30_22/0.55),rgb(10_30_22/0.25)_60%,rgb(10_30_22/0.55))]" aria-hidden="true" />
-        <div className="hero-copy container-x flex flex-col items-center pt-16 text-center">
-          {heads.map((h) => (h.level === 1 ? <SplitHeading key={h._key} a={h} onLoad className="h-display max-w-5xl text-white [text-shadow:0_2px_30px_rgb(0_0_0/0.25)]" /> : <HeroHeadings key={h._key} heads={[h]} dark display />))}
-          <div className="hero-fade mt-10 flex flex-wrap items-center justify-center gap-3">
-            {jump && <Buttons items={[jump]} dark />}
-            {buttons.length > 0 && <Buttons items={buttons} dark />}
-            {phone && <PhoneLink a={phone} dark />}
+      {/* Cinematic banner: the video fills the screen, then shrinks into a rounded frame as the page scrolls */}
+      <section data-hero="dark" className="cine relative bg-coal text-white">
+        <ScrollVar name="--hp" mode="pin" />
+        <div className="cine-sticky">
+          <div className="cine-frame absolute inset-0 isolate overflow-hidden bg-basalt">
+            <div className="hero-media absolute inset-0 -z-10">
+              {poster && <Img image={poster} fill preload fetchPriority="high" quality={65} sizes="100vw" className="-z-20 object-cover" />}
+              {settings.heroVideoUrl && <HeroVideo src={settings.heroVideoUrl} />}
+            </div>
+            <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(8_12_10/0.55)_0%,rgb(8_12_10/0.15)_40%,rgb(8_12_10/0.75)_100%)]" aria-hidden="true" />
           </div>
+          <div className="cine-copy container-x relative flex h-full flex-col justify-end pb-14 pt-28 sm:pb-20">
+            {heads.map((h) => (h.level === 1 ? <SplitHeading key={h._key} a={h} onLoad className="h-mega max-w-[14ch] text-white" /> : <HeroHeadings key={h._key} heads={[h]} dark display />))}
+            <div className="hero-fade mt-10 flex flex-wrap items-center gap-3">
+              {jump && <Buttons items={[jump]} dark />}
+              {buttons.length > 0 && <Buttons items={buttons} dark />}
+              {phone && <PhoneLink a={phone} dark />}
+            </div>
+          </div>
+          <span className="scroll-cue absolute bottom-8 right-8 hidden h-14 w-px overflow-hidden bg-white/25 sm:block" aria-hidden="true"><span className="block h-6 w-px bg-lime" /></span>
         </div>
-        <span className="scroll-cue absolute bottom-8 left-1/2 hidden h-14 w-px -translate-x-1/2 overflow-hidden bg-white/25 sm:block" aria-hidden="true"><span className="block h-6 w-px bg-white" /></span>
       </section>
+      <GiantBand words={settings.headerNav.flatMap((n) => (n.children?.length ? n.children.map((c) => c.label) : []))} />
       <HomeSections sections={body} settings={settings} pick={createPicker([...photosIn(page.sections), ...(settings.heroPoster ? [settings.heroPoster.src] : [])])} />
       {(closing || form) && <Closing section={closing} form={form} formHeading={formHeading} settings={settings} />}
     </>
@@ -261,7 +267,7 @@ export function PostView({ page, settings, related }: Props & { related: PostLit
   const img = page.featuredImage || page.heroImage;
   const cat = page.categories?.[0];
   return (
-    <article className="bg-white pt-20">
+    <article className="bg-surface pt-20">
       <header className="container-x pb-12 pt-14 sm:pt-20">
         <div className="mx-auto max-w-4xl text-center">
           {cat && <Link href={`/category/${cat}/`} className="eyebrow hover:text-ink">{cat === "blog" ? "Blog" : "Uncategorized"}</Link>}
@@ -329,5 +335,22 @@ export function ArchiveView({ page, settings, posts }: Props & { posts: (PostLit
         </div>
       </section>
     </>
+  );
+}
+
+/** Giant service names drifting across the screen (the live menu's own labels; decorative, so hidden from screen readers). */
+function GiantBand({ words }: { words: string[] }) {
+  const list = [...new Set(words)].slice(0, 8);
+  if (!list.length) return null;
+  return (
+    <div className="marquee overflow-hidden border-y border-line bg-coal py-8 sm:py-12" aria-hidden="true">
+      <div className="marquee-track" style={{ "--dur": "60s" } as React.CSSProperties}>
+        {[0, 1].map((c) => (
+          <div key={c} className="flex shrink-0 items-center">
+            {list.map((w) => <span key={`${c}${w}`} className="giant flex items-center whitespace-nowrap pr-12">{w}<span className="ml-12 h-3 w-3 rounded-full bg-lime sm:h-4 sm:w-4" /></span>)}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

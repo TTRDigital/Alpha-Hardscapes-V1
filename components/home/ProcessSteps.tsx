@@ -52,7 +52,7 @@ export function ProcessSteps({ steps, head }: { steps: Step[]; head: React.React
                 key={s.key}
                 data-i={i}
                 ref={(el) => { rows.current[i] = el; }}
-                className={`grid grid-cols-[3rem_1fr] gap-x-4 rounded-[22px] p-6 transition-[background-color,box-shadow,opacity] duration-500 sm:grid-cols-[4rem_1fr] sm:p-8 ${on ? "bg-white opacity-100 shadow-[var(--shadow-card)] ring-1 ring-line/70" : "bg-white lg:bg-transparent lg:opacity-55 lg:ring-0"}`}
+                className={`grid grid-cols-[3rem_1fr] gap-x-4 rounded-[22px] p-6 transition-[background-color,box-shadow,opacity] duration-500 sm:grid-cols-[4rem_1fr] sm:p-8 ${on ? "bg-surface opacity-100 shadow-[var(--shadow-card)] ring-1 ring-line/70" : "bg-surface lg:bg-transparent lg:opacity-55 lg:ring-0"}`}
               >
                 <span className={`font-display text-[1.5rem] font-semibold leading-none tracking-[-0.03em] transition-colors ${on ? "text-lime-ink" : "text-subtle"}`} aria-hidden="true">{pad(i + 1)}</span>
                 <div>

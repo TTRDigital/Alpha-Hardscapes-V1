@@ -53,7 +53,7 @@ export function WhyChecklist({ items, head }: { items: Reason[]; head: React.Rea
           const current = i === done - 1;
           return (
             <li key={it.key} ref={(el) => { rows.current[i] = el; }} className={`grid grid-cols-[2.25rem_1fr] gap-x-4 rounded-[18px] p-5 transition-[background-color,opacity] duration-500 sm:p-6 ${current ? "bg-white/[0.07]" : ""} ${on ? "opacity-100" : "opacity-50"}`}>
-              <span className={`mt-0.5 flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-500 ${on ? "bg-lime text-ink" : "ring-[1.5px] ring-white/40"}`} aria-hidden="true">
+              <span className={`mt-0.5 flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-500 ${on ? "bg-lime text-coal" : "ring-[1.5px] ring-white/40"}`} aria-hidden="true">
                 <svg viewBox="0 0 16 16" className={`h-3.5 w-3.5 transition-opacity duration-300 ${on ? "opacity-100" : "opacity-0"}`} fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M3 8.5l3 3 7-7" /></svg>
               </span>
               <div>

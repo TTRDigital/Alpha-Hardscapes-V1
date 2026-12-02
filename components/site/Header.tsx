@@ -44,10 +44,10 @@ export function Header({ settings, navPhotos = {} }: Props) {
 
   return (
     <>
-      <header data-over={over || undefined} className={`group/hdr fixed inset-x-0 top-0 z-40 border-b transition-[background-color,box-shadow,border-color] duration-500 ${over ? "border-white/15 bg-transparent" : "border-line/60 bg-white/95 backdrop-blur-md"} ${scrolled || open ? "shadow-[0_10px_30px_-24px_rgb(20_40_30/0.5)]" : ""}`}>
+      <header data-over={over || undefined} className={`group/hdr fixed inset-x-0 top-0 z-40 border-b transition-[background-color,box-shadow,border-color] duration-500 ${over ? "border-white/10 bg-transparent" : "border-line bg-coal/80 backdrop-blur-xl"} ${scrolled || open ? "shadow-[0_20px_40px_-30px_rgb(0_0_0/0.9)]" : ""}`}>
         <div className="container-x flex h-20 items-center justify-between gap-6">
           <Link href="/" className="shrink-0" aria-label={`${settings.businessName} home`}>
-            <Image src={logo.src} alt={logo.alt || settings.businessName} width={logo.width ?? 420} height={logo.height ?? 59} unoptimized={logo.src.startsWith("/")} className={`h-6 w-auto transition-[filter] duration-500 sm:h-[26px] ${over ? "brightness-0 invert" : ""}`} />
+            <Image src={logo.src} alt={logo.alt || settings.businessName} width={logo.width ?? 420} height={logo.height ?? 59} unoptimized={logo.src.startsWith("/")} className="h-6 w-auto brightness-0 invert sm:h-[26px]" />
           </Link>
 
           <nav className="hidden items-center gap-6 xl:flex" aria-label="Main">
@@ -65,7 +65,7 @@ export function Header({ settings, navPhotos = {} }: Props) {
                         <div key={c.href} className="rounded-2xl p-2 transition-colors hover:bg-paper">
                           <Link href={c.href} className="group/card block">
                             {navPhotos[c.href] && (
-                              <span className="relative mb-2.5 block aspect-[16/10] overflow-hidden rounded-xl bg-mist">
+                              <span className="relative mb-2.5 block aspect-[16/10] overflow-hidden rounded-xl bg-mist ring-1 ring-line">
                                 <Img image={{ ...navPhotos[c.href], alt: "" }} fill sizes="220px" loading="lazy" className="object-cover transition-transform duration-500 group-hover/card:scale-[1.04]" />
                               </span>
                             )}

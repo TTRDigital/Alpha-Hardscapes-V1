@@ -31,7 +31,7 @@ export function QuoteProvider({ forms, heading, children }: { forms: FormDef[]; 
         aria-labelledby="quote-title"
         onClose={() => setForm(null)}
         onClick={(e) => { if (e.target === ref.current) ref.current?.close(); }}
-        className="m-auto max-h-[92dvh] w-[min(640px,calc(100vw-24px))] overflow-y-auto rounded-[24px] bg-white p-0 text-ink shadow-2xl backdrop:bg-basalt/70 backdrop:backdrop-blur-sm"
+        className="m-auto max-h-[92dvh] w-[min(640px,calc(100vw-24px))] overflow-y-auto rounded-[24px] bg-surface p-0 text-ink shadow-2xl backdrop:bg-basalt/70 backdrop:backdrop-blur-sm"
       >
         {form && (
           <div className="p-6 sm:p-9">

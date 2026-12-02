@@ -20,7 +20,7 @@ export function PanelList({ a }: { a: ListAtom }) {
     <ul className={chips ? "grid grid-cols-2 gap-2" : "grid gap-2.5"}>
       {a.items.map((it) => (
         <li key={it._key} className={`flex gap-3 rounded-[12px] bg-white/[0.06] ring-1 ring-white/10 ${chips ? "px-3 py-2 text-[13px] leading-[1.5] text-white/85" : "px-4 py-3 text-[14px] leading-[1.6] text-white/85"}`}>
-          <span className="mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-lime text-ink" aria-hidden="true">
+          <span className="mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-lime text-coal" aria-hidden="true">
             <svg viewBox="0 0 16 16" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M3 8.5l3 3 7-7" /></svg>
           </span>
           <div className="[&_a]:underline [&_a]:underline-offset-4 [&_p]:inline [&_strong]:font-semibold [&_strong]:text-white">
@@ -147,7 +147,7 @@ export function SubCards({ groups, photos }: { groups: { head: HeadingAtom; body
     <div className={`grid gap-5 ${cols}`}>
       {groups.map((g, i) => (
         <article key={g.head._key} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className="card flex flex-col overflow-hidden">
-          {photos[i] ? <div className="relative aspect-[16/10] bg-mist"><Img image={photos[i]!} fill loading="lazy" sizes="(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw" className="object-cover" /></div> : <span className="block px-6 pt-7 font-display text-[3rem] leading-none text-lime-ink sm:px-8" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>}
+          {photos[i] ? <div data-unveil="" className="relative aspect-[16/10] bg-mist"><Img image={photos[i]!} fill loading="lazy" sizes="(min-width: 1024px) 420px, (min-width: 768px) 50vw, 100vw" className="object-cover" /></div> : <span className="block px-6 pt-7 font-display text-[3rem] leading-none text-lime-ink sm:px-8" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>}
           <div className="flex flex-1 flex-col p-6 sm:p-8">
             <Heading a={g.head} className="h-sm text-ink" />
             {(() => {

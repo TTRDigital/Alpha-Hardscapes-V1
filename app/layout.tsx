@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: "/images/brand/favicon.ico" }, { url: "/images/brand/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/images/brand/apple-touch-icon.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#f6f5f2", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0b0f0d", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

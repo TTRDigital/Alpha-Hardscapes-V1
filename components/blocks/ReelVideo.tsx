@@ -57,7 +57,7 @@ export function ReelVideo({ src, poster, className = "", title = "Alpha Hardscap
     if (!v.muted && v.paused) { setUserPaused(false); v.play().catch(() => {}); }
   };
 
-  const ctl = "flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-ink shadow-[var(--shadow-pill)] backdrop-blur transition-colors hover:bg-white";
+  const ctl = "flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-ink shadow-[var(--shadow-pill)] backdrop-blur transition-colors hover:bg-surface";
   return (
     <figure className={`media relative ${className}`}>
       <video ref={ref} className="h-full w-full object-cover" muted loop playsInline preload="none" poster={poster} aria-label={title} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />

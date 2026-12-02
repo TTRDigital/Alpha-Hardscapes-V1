@@ -11,7 +11,7 @@ import { ALL_LABELS, isAbstract, labelsOf, photoTagFor, textMentions, type Picke
 import { ServiceStack, type StackGroup as PanelGroup } from "./ServiceStack";
 import { ProcessSteps } from "./ProcessSteps";
 import { WhyChecklist } from "./WhyChecklist";
-import { PhotoViewer } from "./PhotoViewer";
+import { HorizontalGallery } from "./HorizontalGallery";
 import { BeforeAfter } from "@/components/ui/BeforeAfter";
 import { Carousel } from "@/components/ui/Carousel";
 
@@ -51,7 +51,7 @@ function IntroReel({ s }: { s: Section }) {
   const rts = s.atoms.filter((a) => a._type === "rt");
   const btns = s.atoms.filter((a): a is ButtonAtom => a._type === "btn");
   return (
-    <section id={s.anchor} className="relative overflow-hidden bg-paper">
+    <section id={s.anchor} className="relative overflow-hidden bg-coal">
       <div className="container-x grid items-center gap-14 py-24 sm:py-32 lg:grid-cols-12 lg:gap-20">
         {video && video._type === "video" && (
           <div className="reel-frame relative order-2 lg:order-1 lg:col-span-5">
@@ -152,7 +152,7 @@ function ProcessRail({ s, settings }: { s: Section; settings: SiteSettings }) {
   const rest = s.atoms.filter((a) => !heads.includes(a as HeadingAtom) && !steps.includes(a as BoxAtom) && a._type !== "img");
   const head = <><Heads heads={heads} className="h-xl text-ink" />{rest.length > 0 && <div className="mx-auto mt-6 max-w-2xl text-muted"><Extras atoms={rest} settings={settings} /></div>}</>;
   return (
-    <section id={s.anchor} className="bg-mist">
+    <section id={s.anchor} className="theme-light bg-mist">
       <ProcessSteps head={head} steps={steps.map((b) => ({ key: b._key, title: b.title || "", text: b.text, body: b.body?.length ? <RichText value={b.body} plain /> : undefined }))} />
     </section>
   );
@@ -181,11 +181,7 @@ function ProjectRows({ s, g, settings }: { s: Section; g: GalleryAtom; settings:
   const { heads } = leadingHeads(s.atoms);
   const other = s.atoms.filter((a) => !heads.includes(a as HeadingAtom) && a !== g);
   const head = <><Heads heads={heads} className="h-xl text-ink" />{other.length > 0 && <div className="mt-6 max-w-2xl"><Extras atoms={other} settings={settings} /></div>}</>;
-  return (
-    <section id={s.anchor} className="bg-paper py-24 sm:py-32">
-      <PhotoViewer images={g.images} head={head} />
-    </section>
-  );
+  return <div id={s.anchor}><HorizontalGallery images={g.images} head={head} /></div>;
 }
 
 /* ---------- 6. before & after: a row of drag sliders with captions ---------- */
@@ -193,7 +189,7 @@ function BeforeAfterBlock({ s, ba, settings }: { s: Section; ba: BeforeAfterAtom
   const { heads } = leadingHeads(s.atoms);
   const other = s.atoms.filter((a) => !heads.includes(a as HeadingAtom) && a !== ba);
   return (
-    <section id={s.anchor} className="overflow-hidden bg-white">
+    <section id={s.anchor} className="overflow-hidden bg-surface">
       <div className="container-x py-24 sm:py-32">
         <div className="mb-12 grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7"><Heads heads={heads} className="h-xl text-ink" /></div>
@@ -217,7 +213,7 @@ function ReviewStrip({ s, rv, settings }: { s: Section; rv: ReviewsAtom; setting
   const btns = s.atoms.filter((a): a is ButtonAtom => a._type === "btn");
   const other = s.atoms.filter((a) => !heads.includes(a as HeadingAtom) && a !== rv && a._type !== "btn");
   return (
-    <section id={s.anchor} className="overflow-hidden bg-mist py-24 sm:py-36">
+    <section id={s.anchor} className="theme-light overflow-hidden bg-mist py-24 sm:py-36">
       <div className="container-x mb-14 grid gap-8 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7"><div className="flex items-center gap-4"><GoogleG className="h-9 w-9 shrink-0" /><div><Heads heads={heads} className="h-lg text-ink" /></div></div></div>
         <div className="lg:col-span-5">{other.length > 0 && <div className="mb-6"><Extras atoms={other} settings={settings} /></div>}{btns.length > 0 && <Buttons items={btns} context={hText(heads)} />}</div>
@@ -227,7 +223,7 @@ function ReviewStrip({ s, rv, settings }: { s: Section; rv: ReviewsAtom; setting
           {[0, 1].map((c) => (
             <div key={c} className="flex shrink-0 items-stretch" aria-hidden={c === 1 || undefined}>
               {[...rv.items, ...(rv.items.length < 5 ? rv.items : [])].map((r, i) => (
-                <figure key={`${r._key}-${i}`} className="mr-5 flex w-[320px] shrink-0 flex-col rounded-[20px] bg-white p-7 shadow-[var(--shadow-card)] ring-1 ring-line/70 sm:w-[380px]">
+                <figure key={`${r._key}-${i}`} className="mr-5 flex w-[320px] shrink-0 flex-col rounded-[20px] bg-surface p-7 shadow-[var(--shadow-card)] ring-1 ring-line/70 sm:w-[380px]">
                   <div className="flex items-center justify-between gap-4">
                     <figcaption className="flex items-center gap-3">
                       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-paper font-display text-[1.2rem] text-ink ring-1 ring-line" aria-hidden="true">{(r.name || "G").trim().charAt(0).toUpperCase()}</span>
@@ -325,7 +321,7 @@ function ShortTiles({ run, pick, settings }: { run: Section[]; pick: Picker; top
           const atoms = s.atoms.filter((a) => a !== own);
           const { heads, after } = leadingHeads(atoms);
           if (!img) {
-            const tones = ["bg-basalt text-white", "bg-moss text-white", "bg-white text-ink ring-1 ring-line/80"];
+            const tones = ["bg-basalt text-white", "bg-moss text-white", "bg-surface text-ink ring-1 ring-line/80"];
             const light = i % 3 === 2;
             return (
               <section key={s._key} id={s.anchor} data-reveal="" style={{ "--d": i % 3 } as React.CSSProperties} className={`relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-[24px] p-7 sm:min-h-[340px] sm:p-8 ${tones[i % 3]}`}>
