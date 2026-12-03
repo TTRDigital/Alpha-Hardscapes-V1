@@ -259,9 +259,9 @@ export function Sections({ sections: input, settings, pick: givenPick, endsPage 
           const btns = s.atoms.filter((a): a is ButtonAtom => a._type === "btn");
           const img = closingImg || pick(mainHeading(s));
           return (
-            <section key={s._key} id={s.anchor} className="relative isolate scroll-mt-24 overflow-hidden bg-basalt text-white">
+            <section key={s._key} id={s.anchor} className="theme-dark relative isolate scroll-mt-24 overflow-hidden bg-basalt text-white">
               {img && <Img image={img} fill loading="lazy" sizes="100vw" className="-z-20 object-cover" />}
-              <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(14_40_29/0.55),rgb(14_40_29/0.8))]" aria-hidden="true" />
+              <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(16_20_24/0.55),rgb(16_20_24/0.8))]" aria-hidden="true" />
               <div className="container-x flex min-h-[520px] flex-col items-center justify-center py-24 text-center sm:min-h-[620px]">
                 {heads.map((h) => (h.level < 5 ? <SplitWordsHeading key={h._key} a={h} /> : <Heading key={h._key} a={h} dark className="mb-5" />))}
                 {rts.map((r) => r._type === "rt" && <RichText key={r._key} value={r.body} plain className="mt-6 max-w-2xl text-[17px] leading-[1.75] text-white/80 [&_a]:text-white [&_a]:underline [&_p+p]:mt-3" />)}
@@ -299,7 +299,7 @@ export function Sections({ sections: input, settings, pick: givenPick, endsPage 
           const tiles = s.atoms.filter((a): a is BoxAtom => a._type === "box" && !isPhoneBox(a));
           const rest = s.atoms.filter((a) => !tiles.includes(a as BoxAtom));
           return (
-            <section key={s._key} id={s.anchor} className="scroll-mt-24 bg-basalt text-white">
+            <section key={s._key} id={s.anchor} className="theme-dark scroll-mt-24 bg-basalt text-white">
               <div className="container-x py-24 sm:py-32">
                 <div className="mx-auto mb-14 max-w-3xl text-center">
                   {!startsWithEyebrow(s) && <Rule dark center />}

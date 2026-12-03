@@ -1,6 +1,7 @@
 import Image, { type ImageProps } from "next/image";
 import type { Img as ImgT } from "@/lib/types";
 import { objectPosition } from "@/lib/sanity/image";
+import { cropped } from "@/lib/photos";
 
 type Props = Omit<ImageProps, "src" | "alt" | "width" | "height"> & {
   image: ImgT;
@@ -9,7 +10,9 @@ type Props = Omit<ImageProps, "src" | "alt" | "width" | "height"> & {
 };
 
 /** next/image wrapper that accepts a local or Sanity image. */
-export function Img({ image, fill, className, style, sizes, quality = 85, ...rest }: Props) {
+export function Img({ image: given, fill, className, style, sizes, quality = 85, ...rest }: Props) {
+  const c = cropped(given.src);
+  const image = c ? { ...given, ...c } : given;
   const pos = objectPosition(image);
   const alt = image.alt || "";
   const common = {

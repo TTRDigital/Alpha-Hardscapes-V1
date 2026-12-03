@@ -124,7 +124,7 @@ export function FaqList({ a }: { a: FaqAtom }) {
   return (
     <div className="grid gap-3">
       {a.items.map((q) => (
-        <details key={q._key} className="faq group rounded-[18px] bg-surface px-6 shadow-[0_10px_30px_-24px_rgb(20_40_30/0.45)] ring-1 ring-line/80 transition-shadow open:shadow-[var(--shadow-card)] sm:px-7">
+        <details key={q._key} className="faq group rounded-[18px] bg-surface px-6 shadow-[0_10px_30px_-24px_rgb(20_24_28/0.45)] ring-1 ring-line/80 transition-shadow open:shadow-[var(--shadow-card)] sm:px-7">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5">
             <span className="font-display text-[16.5px] font-semibold leading-snug tracking-[-0.01em] text-ink">{q.question}</span>
             <span className="faq-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-paper text-ink transition-transform duration-300" aria-hidden="true">
@@ -227,13 +227,14 @@ export function HtmlEmbed({ html }: { html: string }) {
   );
 }
 
-export function FormCard({ formKey, settings, heading, className = "" }: { formKey: string; settings: SiteSettings; heading?: HeadingAtom; dark?: boolean; className?: string }) {
+export function FormCard({ formKey, settings, heading, className = "", after, headingClass = "mb-7 !text-[2rem] text-ink" }: { formKey: string; settings: SiteSettings; heading?: HeadingAtom; dark?: boolean; className?: string; after?: React.ReactNode; headingClass?: string }) {
   const form = settings.forms.find((f) => f.formKey === formKey) || settings.forms.find((f) => f.formKey.split(":")[0] === formKey.split(":")[0]);
   if (!form) return null;
   return (
     <div id="quote-form" className={`card scroll-mt-28 p-6 sm:p-9 ${className}`}>
-      {heading && <Heading a={heading} className="mb-7 !text-[2rem] text-ink" />}
+      {heading && <Heading a={heading} className={headingClass} />}
       <LeadForm form={form} />
+      {after}
     </div>
   );
 }

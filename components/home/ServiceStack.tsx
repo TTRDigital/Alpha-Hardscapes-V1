@@ -59,15 +59,15 @@ export function ServiceStack({ groups }: { groups: StackGroup[] }) {
               return (
                 <li key={it.key} className="stack-item" style={{ "--i": i } as React.CSSProperties}>
                   {it.img ? (
-                    <article className="stack-card relative isolate flex flex-col justify-start overflow-hidden rounded-[26px] bg-basalt text-white shadow-[0_-20px_50px_-30px_rgb(10_30_22/0.55),0_30px_60px_-34px_rgb(10_30_22/0.6)] ring-1 ring-white/10">
+                    <article className="stack-card relative isolate flex flex-col justify-start overflow-hidden rounded-[26px] bg-basalt text-white shadow-[0_-20px_50px_-30px_rgb(16_20_24/0.55),0_30px_60px_-34px_rgb(16_20_24/0.6)] ring-1 ring-white/10">
                       {/* Not lazy: Safari does not lazy-load reliably inside pinned cards */}
                       <Img image={it.img} fill loading="eager" fetchPriority="low" sizes="(min-width: 1280px) 1200px, 100vw" className="-z-20 object-cover" />
-                      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0e281d]/95 via-[#0e281d]/55 to-transparent lg:bg-gradient-to-r lg:from-[#0e281d]/92 lg:via-[#0e281d]/55 lg:to-[#0e281d]/10" aria-hidden="true" />
+                      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#121619]/95 via-[#121619]/55 to-transparent lg:bg-gradient-to-r lg:from-[#121619]/92 lg:via-[#121619]/55 lg:to-[#121619]/10" aria-hidden="true" />
                       <CardBody it={it} num={num} total={total} dark />
                     </article>
                   ) : (
                     // No job photo shows this service: a light card with a large number instead of an empty dark slab
-                    <article className="stack-card relative isolate flex flex-col justify-start overflow-hidden rounded-[26px] bg-surface text-ink shadow-[0_-20px_50px_-30px_rgb(10_30_22/0.35),0_30px_60px_-34px_rgb(10_30_22/0.45)] ring-1 ring-line">
+                    <article className="stack-card relative isolate flex flex-col justify-start overflow-hidden rounded-[26px] bg-surface text-ink shadow-[0_-20px_50px_-30px_rgb(16_20_24/0.35),0_30px_60px_-34px_rgb(16_20_24/0.45)] ring-1 ring-line">
                       <div className="absolute -bottom-20 -right-10 -z-10 h-72 w-72 rounded-full bg-lime/25 blur-3xl" aria-hidden="true" />
                       <p className="absolute bottom-4 right-6 -z-10 font-display text-[clamp(6rem,4rem+8vw,11rem)] font-semibold leading-none tracking-[-0.06em] text-transparent [-webkit-text-stroke:1.5px_rgb(181_214_60/0.35)]" aria-hidden="true">{pad(num)}</p>
                       <CardBody it={it} num={num} total={total} />
@@ -95,7 +95,7 @@ function CardBody({ it, num, total, dark = false }: { it: StackItem; num: number
       </div>
       {(it.text || it.body || it.href) && (
         <div className="lg:col-span-5 lg:col-start-8">
-          <div className={`rounded-[18px] p-4 sm:p-6 ${dark ? "bg-[#0e281d]/60 ring-1 ring-white/15 backdrop-blur-md" : "bg-paper ring-1 ring-line"}`}>
+          <div className={`rounded-[18px] p-4 sm:p-6 ${dark ? "bg-[#121619]/60 ring-1 ring-white/15 backdrop-blur-md" : "bg-paper ring-1 ring-line"}`}>
             <div className={`line-clamp-4 text-[14.5px] leading-[1.65] [&_li]:mt-0.5 [&_ul]:list-disc [&_ul]:pl-5 ${dark ? "text-white/90 [&_a]:text-white [&_a]:underline [&_strong]:text-white" : "text-muted [&_a]:text-ink [&_a]:underline [&_strong]:text-ink"}`}>
               {it.text && <p>{it.text}</p>}
               {it.body}

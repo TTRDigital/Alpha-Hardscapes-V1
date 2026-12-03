@@ -1,5 +1,6 @@
 import library from "@/content/legacy/photo-library.json";
 import checked from "@/content/legacy/photo-tags.json";
+import overrides from "@/content/legacy/v2-photo-overrides.json";
 import type { Img } from "@/lib/types";
 
 /**
@@ -59,12 +60,25 @@ export const labelsOf = (src: string): string[] => TAGS[src] || [];
 
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
+const ALL = library as Img[];
+const OV = overrides as { byHeading: Record<string, string>; heroByPath: Record<string, string>; cropped: Record<string, { src: string; width: number; height: number }> };
+const bySrc = (src?: string): Img | null => (src ? ALL.find((p) => p.src === src) || null : null);
+const norm = (h: string) => (h || "").replace(/\s+/g, " ").replace(/:$/, "").trim();
+/** A photo chosen by eye for this heading (Second Version), if there is one. */
+export const overridePhoto = (heading: string): Img | null => bySrc(OV.byHeading[norm(heading)]);
+/** A page's top photo chosen by eye (when the live page's own photo does not show its subject). */
+export const heroOverride = (path: string): Img | null => bySrc(OV.heroByPath[path]);
+/** Photos with black bars baked in are served as a trimmed copy of the same photo. */
+export const cropped = (src: string) => OV.cropped[src] || null;
+
 /** Returns a matching job photo for a heading, or null when none truly matches. */
 export type Picker = (heading: string) => Img | null;
 
 export function createPicker(used: Iterable<string>): Picker {
   const taken = new Set(used);
   return (heading: string) => {
+    const chosen = overridePhoto(heading);
+    if (chosen && !taken.has(chosen.src)) { taken.add(chosen.src); return chosen; }
     const tag = photoTagFor(heading);
     if (!tag) return null;
     const pool = LIB.filter((p) => !taken.has(p.src) && p.tags.includes(tag));

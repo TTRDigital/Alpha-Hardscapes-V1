@@ -1,0 +1,18 @@
+{
+ "_note": "Second Version: photos chosen by eye where the automatic match was weak. byHeading: a card or section title -> the photo that shows it. heroByPath: a page's top photo. cropped: photos with black bars baked in -> a trimmed copy.",
+ "byHeading": {
+  "Hardscaping Construction": "/images/site/2025-05-landscaping-image-1.webp",
+  "Concrete Work": "/images/site/2026-07-fire-pit-2254.webp"
+ },
+ "heroByPath": {
+  "/landscaping/": "/images/site/2025-09-img-4607-comp.webp",
+  "/outdoor-kitchens-connecticut/": "/images/site/2025-06-img-9324-1.webp"
+ },
+ "cropped": {
+  "/images/site/2025-09-1000004169-comp.webp": {
+   "src": "/images/site/2025-09-1000004169-comp-crop.webp",
+   "width": 1080,
+   "height": 504
+  }
+ }
+}

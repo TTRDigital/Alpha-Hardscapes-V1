@@ -12,7 +12,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export function HorizontalGallery({ images, head }: { images: ImgT[]; head: React.ReactNode }) {
   const n = images.length;
   return (
-    <section className="hgal relative bg-coal" style={{ "--n": n } as React.CSSProperties}>
+    <section className="hgal theme-dark relative bg-coal" style={{ "--n": n } as React.CSSProperties}>
       <ScrollVar name="--gp" mode="pin" />
       <div className="hgal-sticky">
         <div className="container-x flex flex-wrap items-end justify-between gap-6 pt-24 sm:pt-28">

@@ -7,7 +7,7 @@ import { ScrollVar } from "@/components/motion/ScrollVar";
 import { Buttons, GoogleG, Heading, PhoneLink, SmartLink, Video, featureItems, hasLink, isPhoneBox } from "@/components/page/atoms";
 import { Sections, Stack, layoutOf, splitSections } from "@/components/page/Sections";
 import { PanelList } from "@/components/page/stories";
-import { ALL_LABELS, isAbstract, labelsOf, photoTagFor, textMentions, type Picker } from "@/lib/photos";
+import { ALL_LABELS, isAbstract, labelsOf, overridePhoto, photoTagFor, textMentions, type Picker } from "@/lib/photos";
 import { ServiceStack, type StackGroup as PanelGroup } from "./ServiceStack";
 import { ProcessSteps } from "./ProcessSteps";
 import { WhyChecklist } from "./WhyChecklist";
@@ -51,13 +51,13 @@ function IntroReel({ s }: { s: Section }) {
   const rts = s.atoms.filter((a) => a._type === "rt");
   const btns = s.atoms.filter((a): a is ButtonAtom => a._type === "btn");
   return (
-    <section id={s.anchor} className="relative overflow-hidden bg-coal">
+    <section id={s.anchor} className="relative overflow-hidden bg-paper">
       <div className="container-x grid items-center gap-14 py-24 sm:py-32 lg:grid-cols-12 lg:gap-20">
         {video && video._type === "video" && (
           <div className="reel-frame relative order-2 lg:order-1 lg:col-span-5">
             <ScrollVar name="--rv" from={0} to={0.45} />
             <div className="absolute left-1/2 top-1/2 -z-0 h-[80%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime/25 blur-3xl" aria-hidden="true" />
-            <div className="relative mx-auto w-full max-w-[330px] rounded-[48px] bg-[#0f1512] p-[10px] shadow-[0_50px_90px_-40px_rgb(20_40_30/0.7)]">
+            <div className="relative mx-auto w-full max-w-[330px] rounded-[48px] bg-[#0f1512] p-[10px] shadow-[0_50px_90px_-40px_rgb(20_24_28/0.7)]">
               <div className="overflow-hidden rounded-[38px] [&_.media]:!rounded-none [&_.media]:!shadow-none">
                 <Video url={video.url} className="!aspect-[9/17] w-full" />
               </div>
@@ -121,11 +121,12 @@ function Services({ list, settings, pick }: { list: Section[]; settings: SiteSet
   const homeOf = new Map(list.flatMap((s) => s.atoms.flatMap((a) => (a._type === "img" ? [[a.image.src, s._key] as const] : []))));
   const sectionOf = new Map(drafts.flatMap((d) => d.items.map((it) => [it.key, d.group.key] as const)));
   const take = (test: (im: ImgT) => boolean) => { const k = free.findIndex(test); return k >= 0 ? free.splice(k, 1)[0] : null; };
+  // 1. a photo chosen by eye for this service; 2. one of the section's own photos showing what the
+  // name says; 3. a job photo showing what the name says; 4. for a quality ("Built with Pride"),
+  // one of its own section's photos that shows nothing its words contradict. Never a random photo.
+  for (const it of all) if (!it.img) { const o = overridePhoto(it.title); if (o) { it.img = o; const k = free.findIndex((im) => im.src === o.src); if (k >= 0) free.splice(k, 1); } }
   for (const it of all) { const tag = photoTagFor(it.title); if (!it.img && tag) it.img = take((im) => labelsOf(im.src).includes(tag)); }
-  for (const it of all) if (!it.img) it.img = take((im) => labelsOf(im.src).some((l) => textMentions(it.words, l)));
   for (const it of all) if (!it.img) it.img = pick(it.title);
-  // Last: a section's own photo goes on one of its panels whose name names no subject ("Built with Pride")
-  // and whose text names nothing the photo does not show
   const names = (t: string) => ALL_LABELS.filter((l) => textMentions(t, l));
   for (const it of all) {
     if (it.img || photoTagFor(it.title) || !isAbstract(it.title)) continue;
@@ -135,12 +136,6 @@ function Services({ list, settings, pick }: { list: Section[]; settings: SiteSet
   return (
     <section id={list[0].anchor} className="bg-paper">
       <ServiceStack groups={groups} />
-      {/* A live photo that fits no panel still stays on the page, beside the last panels */}
-      {free.length > 0 && (
-        <div className={`container-x -mt-4 grid gap-3 pb-24 sm:pb-28 ${free.length > 1 ? "sm:grid-cols-2" : ""}`}>
-          {free.map((im) => <figure key={im.src} data-reveal="" className={`relative overflow-hidden rounded-[22px] ${free.length > 1 ? "aspect-[16/10]" : "aspect-[16/9] lg:aspect-[21/8]"}`}><Img image={im} fill loading="lazy" sizes="(min-width: 1280px) 1200px, 100vw" className="object-cover" /></figure>)}
-        </div>
-      )}
     </section>
   );
 }
@@ -166,7 +161,7 @@ function WhyDark({ s, settings }: { s: Section; pick?: Picker; settings: SiteSet
   const own = s.atoms.filter((a) => a._type === "img");
   const head = <><Heads heads={heads} className="h-lg text-white" light />{other.length > 0 && <div className="mt-6 [&_.max-w-\[46rem\]]:max-w-md"><Extras atoms={other} settings={settings} dark /></div>}</>;
   return (
-    <section id={s.anchor} className="relative overflow-hidden bg-basalt text-white">
+    <section id={s.anchor} className="theme-dark relative overflow-hidden bg-basalt text-white">
       <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_0%_0%,rgb(173_206_57/0.12),transparent_60%)]" aria-hidden="true" />
       <div className="relative">
         <WhyChecklist head={head} items={items.map((b) => ({ key: b._key, title: b.title || "", text: b.text, body: b.body?.length ? <RichText value={b.body} plain /> : undefined }))} />

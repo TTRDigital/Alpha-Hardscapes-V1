@@ -31,7 +31,7 @@ export function ProcessSteps({ steps, head }: { steps: Step[]; head: React.React
       <div className="mt-14 grid gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-16">
         <div className="hidden lg:col-span-5 lg:block">
           <div className="sticky top-[max(7rem,calc(50vh-15rem))]">
-            <div className="relative isolate overflow-hidden rounded-[32px] bg-basalt p-10 text-white shadow-[0_40px_80px_-40px_rgb(20_63_46/0.7)]" aria-hidden="true">
+            <div className="relative isolate overflow-hidden rounded-[32px] bg-basalt p-10 text-white shadow-[0_40px_80px_-40px_rgb(20_24_28/0.7)]" aria-hidden="true">
               <div className="absolute inset-0 -z-10 bg-[radial-gradient(90%_70%_at_100%_0%,rgb(173_206_57/0.25),transparent_60%)]" />
               <p className="font-display text-[8rem] font-semibold leading-[0.85] tracking-[-0.06em] text-lime-light">
                 <span key={active} className="inline-block animate-[fade-up_0.6s_cubic-bezier(.2,.7,.2,1)_both]">{pad(active + 1)}</span>

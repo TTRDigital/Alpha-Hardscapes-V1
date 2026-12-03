@@ -53,7 +53,7 @@ export function PhotoViewer({ images, head }: { images: ImgT[]; head: React.Reac
           </div>
         </div>
       </div>
-      <div ref={box} className="relative mt-10 aspect-[4/3] overflow-hidden rounded-[28px] bg-mist shadow-[0_40px_80px_-50px_rgb(20_40_30/0.6)] sm:aspect-[16/9]">
+      <div ref={box} className="relative mt-10 aspect-[4/3] overflow-hidden rounded-[28px] bg-mist shadow-[0_40px_80px_-50px_rgb(20_24_28/0.6)] sm:aspect-[16/9]">
         {images.map((im, k) => (
           <div key={`${im.src}-${k}`} className={`absolute inset-0 transition-[opacity,transform] duration-[1100ms] ease-[cubic-bezier(.2,.7,.2,1)] ${k === i ? "scale-100 opacity-100" : "scale-[1.04] opacity-0"}`} aria-hidden={k !== i}>
             <Img image={im} fill loading="lazy" sizes="(min-width: 1280px) 1200px, 100vw" className="object-cover" />
