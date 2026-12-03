@@ -170,20 +170,22 @@ export function HomeView({ page, settings }: Props) {
   const body = closing ? sections.slice(0, -1) : sections;
   return (
     <>
-      {/* Banner after the live site's: the video behind the headline, the quote card beside it, a torn-paper edge below */}
+      {/* Banner after the live site's: the video behind the headline, the quote card beside it, a soft torn-paper edge below */}
       <section data-hero="dark" className="relative isolate bg-paper text-white">
         <ScrollVar name="--hp" mode="leave" />
-        <div className="absolute inset-x-0 top-0 -z-10 h-[78svh] min-h-[600px] overflow-hidden bg-coal lg:h-[min(92svh,900px)]">
+        <div className="absolute inset-x-0 top-0 -z-10 h-[520px] overflow-hidden bg-coal sm:h-[600px] lg:h-full lg:max-h-[860px]">
           <div className="hero-media absolute inset-0">
             {poster && <Img image={poster} fill preload fetchPriority="high" quality={65} sizes="100vw" className="-z-20 object-cover" />}
             {settings.heroVideoUrl && <HeroVideo src={settings.heroVideoUrl} />}
           </div>
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(16_20_24/0.72),rgb(16_20_24/0.35)_55%,rgb(16_20_24/0.15)),linear-gradient(180deg,rgb(16_20_24/0.45),transparent_30%)]" aria-hidden="true" />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(16_20_24/0.82)_0%,rgb(16_20_24/0.55)_45%,rgb(16_20_24/0.2)_100%)]" aria-hidden="true" />
+          <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-coal/60 to-transparent" aria-hidden="true" />
           <TornEdge className="absolute inset-x-0 bottom-[-1px] text-paper" />
         </div>
-        <div className="container-x grid gap-8 pb-10 pt-28 sm:pt-32 lg:min-h-[min(92svh,900px)] lg:grid-cols-12 lg:items-center lg:gap-10 lg:pb-16 lg:pt-28">
-          <div className="hero-copy text-center lg:col-span-7 lg:pb-24 lg:text-left">
-            {heads.map((h) => (h.level === 1 ? <SplitHeading key={h._key} a={h} onLoad className="h-display mx-auto max-w-[16ch] text-white [text-shadow:0_2px_30px_rgb(0_0_0/0.35)] lg:mx-0" /> : <HeroHeadings key={h._key} heads={[h]} dark display />))}
+        <div className="container-x grid gap-10 pb-8 pt-28 lg:min-h-[min(100svh,860px)] lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-14 lg:pt-24">
+          <div className="hero-copy text-center lg:col-span-7 lg:text-left">
+            <span className="hero-fade mx-auto mb-7 block h-1 w-14 rounded-full bg-lime lg:mx-0" aria-hidden="true" />
+            {heads.map((h) => (h.level === 1 ? <SplitHeading key={h._key} a={h} onLoad accent={false} className="mx-auto max-w-[15ch] font-display text-[clamp(2.3rem,1.5rem+2.9vw,4.25rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-white [text-shadow:0_2px_24px_rgb(0_0_0/0.3)] lg:mx-0" /> : <HeroHeadings key={h._key} heads={[h]} dark display />))}
             {!form && (
               <div className="hero-fade mt-9 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
                 {buttons.length > 0 && <Buttons items={buttons} dark />}
@@ -192,18 +194,19 @@ export function HomeView({ page, settings }: Props) {
             )}
           </div>
           {form && form._type === "form" && (
-            <div className="hero-fade relative z-10 mx-auto w-full max-w-[440px] lg:col-span-5 lg:mx-0 lg:ml-auto">
+            <div className="hero-fade relative z-10 mx-auto w-full max-w-[420px] lg:col-span-5 lg:mx-0 lg:ml-auto">
               <FormCard
                 formKey={form.formKey}
                 settings={settings}
                 heading={formHeading}
-                headingClass="mb-6 text-center !text-[clamp(1.6rem,1.4rem+0.6vw,2rem)] text-ink"
-                className="!rounded-[26px] !p-7 shadow-[0_40px_80px_-30px_rgb(20_24_28/0.55)] sm:!p-9"
+                compact
+                headingClass="no-accent mb-5 text-center !text-[1.65rem] !leading-tight text-ink"
+                className="!rounded-[22px] !p-6 ring-1 ring-black/5 shadow-[0_30px_70px_-28px_rgb(16_20_24/0.6)] sm:!p-7"
                 after={
                   (buttons.length > 0 || phone) && (
                     <div className="mt-3 grid gap-3">
                       {buttons.map((b) => (
-                        <a key={b._key} href={b.href || `tel:${settings.phoneE164}`} className="btn w-full whitespace-nowrap bg-coal !px-4 !text-[11.5px] !tracking-[0.06em] text-white hover:bg-ink-700 sm:!text-[12.5px] sm:!tracking-[0.07em]">
+                        <a key={b._key} href={b.href || `tel:${settings.phoneE164}`} className="btn h-11 w-full whitespace-nowrap bg-coal !px-4 !text-[11.5px] !tracking-[0.08em] text-white hover:bg-ink-700">
                           {b.href?.startsWith("tel:") && <Icon name="phone" className="h-4 w-4" />}{b.label}
                         </a>
                       ))}

@@ -39,7 +39,7 @@ async function recaptchaToken() {
  * thank-you page per form. Spam guard: hidden honeypot field, a minimum fill time and
  * reCAPTCHA (when its keys are set).
  */
-export function LeadForm({ form, dark = false, className = "" }: { form: FormDef; dark?: boolean; className?: string }) {
+export function LeadForm({ form, dark = false, className = "", compact = false }: { form: FormDef; dark?: boolean; className?: string; compact?: boolean }) {
   const id = useId();
   const started = useRef(0);
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
@@ -75,11 +75,11 @@ export function LeadForm({ form, dark = false, className = "" }: { form: FormDef
   }
 
   // Boxed fields on a stone background, label above: calm and easy to tap (48px tall).
-  const input = `mt-2 h-12 w-full rounded-xl border-0 px-4 text-[16px] outline-none ring-1 transition-shadow placeholder:text-subtle/80 focus:ring-2 ${dark ? "bg-white/5 text-white ring-white/20 placeholder:text-white/40 focus:ring-white" : "bg-paper text-ink ring-line focus:ring-ink"}`;
-  const labelCls = `block text-[13px] font-semibold ${dark ? "text-white/80" : "text-ink"}`;
+  const input = `${compact ? "mt-1.5 h-11 text-[15px]" : "mt-2 h-12 text-[16px]"} w-full rounded-xl border-0 px-4 outline-none ring-1 transition-shadow placeholder:text-subtle/80 focus:ring-2 ${dark ? "bg-white/5 text-white ring-white/20 placeholder:text-white/40 focus:ring-white" : "bg-paper text-ink ring-line focus:ring-ink"}`;
+  const labelCls = `block ${compact ? "text-[12.5px]" : "text-[13px]"} font-semibold ${dark ? "text-white/80" : "text-ink"}`;
 
   return (
-    <form onSubmit={onSubmit} onFocus={() => void loadRecaptcha()} className={`grid gap-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-5 ${className}`} noValidate={false}>
+    <form onSubmit={onSubmit} onFocus={() => void loadRecaptcha()} className={`grid ${compact ? "gap-3 sm:grid-cols-2 sm:gap-x-3 sm:gap-y-3.5" : "gap-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-5"} ${className}`} noValidate={false}>
       {/* Honeypot: people never see or fill this */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${id}-website`}>Website</label>
@@ -115,7 +115,7 @@ export function LeadForm({ form, dark = false, className = "" }: { form: FormDef
         const type = f.type === "tel" || f.type === "email" ? f.type : "text";
         const auto = type === "tel" ? "tel" : type === "email" ? "email" : /name/i.test(label) ? "name" : /address/i.test(label) ? "street-address" : /zip/i.test(label) ? "postal-code" : undefined;
         return (
-          <div key={f.id} className={/address|message/i.test(label) ? "sm:col-span-2" : ""}>
+          <div key={f.id} className={/address|message/i.test(label) || (compact && type === "email") ? "sm:col-span-2" : ""}>
             <label htmlFor={fid} className={labelCls}>{label}{f.required ? <span aria-hidden="true"> *</span> : null}</label>
             <input id={fid} name={f.id} type={type} required={f.required} placeholder={f.placeholder} autoComplete={auto} inputMode={type === "tel" ? "tel" : undefined} className={input} />
           </div>
@@ -125,7 +125,7 @@ export function LeadForm({ form, dark = false, className = "" }: { form: FormDef
         <button type="submit" disabled={status === "sending"} className={`${dark ? "btn-lime" : "btn-primary"} w-full disabled:opacity-60`}>
           {status === "sending" ? "Sending…" : form.button || "Send"}
         </button>
-        <p role="status" aria-live="polite" className={`mt-3 text-sm ${dark ? "text-lime" : "text-red-700"}`}>{status === "error" ? error : ""}</p>
+        <p role="status" aria-live="polite" className={`${status === "error" ? "mt-3" : ""} text-sm ${dark ? "text-lime" : "text-red-700"}`}>{status === "error" ? error : ""}</p>
       </div>
     </form>
   );

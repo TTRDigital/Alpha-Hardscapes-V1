@@ -227,13 +227,13 @@ export function HtmlEmbed({ html }: { html: string }) {
   );
 }
 
-export function FormCard({ formKey, settings, heading, className = "", after, headingClass = "mb-7 !text-[2rem] text-ink" }: { formKey: string; settings: SiteSettings; heading?: HeadingAtom; dark?: boolean; className?: string; after?: React.ReactNode; headingClass?: string }) {
+export function FormCard({ formKey, settings, heading, className = "", after, headingClass = "mb-7 !text-[2rem] text-ink", compact = false }: { formKey: string; settings: SiteSettings; heading?: HeadingAtom; dark?: boolean; className?: string; after?: React.ReactNode; headingClass?: string; compact?: boolean }) {
   const form = settings.forms.find((f) => f.formKey === formKey) || settings.forms.find((f) => f.formKey.split(":")[0] === formKey.split(":")[0]);
   if (!form) return null;
   return (
     <div id="quote-form" className={`card scroll-mt-28 p-6 sm:p-9 ${className}`}>
       {heading && <Heading a={heading} className={headingClass} />}
-      <LeadForm form={form} />
+      <LeadForm form={form} compact={compact} />
       {after}
     </div>
   );
