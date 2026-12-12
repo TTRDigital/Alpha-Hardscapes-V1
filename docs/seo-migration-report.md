@@ -90,7 +90,7 @@ See the hand-over message for the staging URL and the numbers measured there (st
 ## 7. Open items before launch
 
 1. **TTR OS site key** → `NEXT_PUBLIC_TTR_SITE_KEY` in Vercel (from TTR).
-2. Check that the Vercel project has `GHL_WEBHOOK_URL` (or relies on the built-in live webhook) and, if the live site used reCAPTCHA, **v3** keys. Then send **one test form on staging**, marked as a test.
+2. Check that the Vercel project has `GHL_WEBHOOK_URL` (required: there is no webhook in the code) and, if the live site used reCAPTCHA, **v3** keys. Then send **one test form on staging**, marked as a test.
 3. Decide on section 5 (rewrites need Kia, then client approval).
 4. **Hero video:** the home background clip is the live site's. Please confirm it is Alpha's own footage.
 5. Create the new Sanity project/dataset for this site, add the environment variables (`docs/deploy-and-rebuild.md`) and run the seed. **Waiting for your go-ahead.** No token is needed in chat.
